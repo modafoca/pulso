@@ -1,0 +1,2189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Block Chrome's auto-translate — la interfaz es en español. -->
+<meta name="google" content="notranslate">
+<title>PULSO — Dashboard Financiero</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111111;
+    --surface2: #181818;
+    --border: #2a2a2a;
+    --text: #f0ece4;
+    --muted: #cccccc;
+    --accent: #f3ff00;
+    --red: #ff3b3b;
+    --orange: #ff9500;
+    --green: #00ff0c;
+    --red-dim: rgba(255,59,59,0.12);
+    --orange-dim: rgba(255,149,0,0.12);
+    --green-dim: rgba(0,255,12,0.12);
+    --accent-dim: rgba(243,255,0,0.08);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.6;
+  }
+
+  .wrapper { max-width: 1400px; margin: 0 auto; padding: 48px 40px; }
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 56px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--border);
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .logo-block h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 72px;
+    line-height: 0.9;
+    letter-spacing: 2px;
+    color: var(--text);
+  }
+  .logo-block h1 span { color: var(--accent); }
+  .logo-block .subtitle {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-top: 8px;
+  }
+
+  .header-right { text-align: right; }
+  .period { font-family: 'Bebas Neue', sans-serif; font-size: 48px; color: var(--accent); line-height: 1; }
+  .period-sub { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 3px; color: var(--muted); text-transform: uppercase; margin-top: 4px; }
+
+  .section-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  .kpi-grid   { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin-bottom: 2px; }
+  .kpi-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; margin-bottom: 2px; }
+  .kpi-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px; margin-bottom: 2px; }
+
+  .kpi-card {
+    background: var(--surface);
+    padding: 28px;
+    position: relative;
+    overflow: hidden;
+    animation: fadeUp 0.5s ease both;
+    cursor: default;
+    transition: background 0.2s;
+  }
+  .kpi-card:hover { background: var(--surface2); }
+  .kpi-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; }
+  .kpi-card.negative::before { background: var(--red); }
+  .kpi-card.warn::before     { background: var(--orange); }
+  .kpi-card.positive::before { background: var(--green); }
+  .kpi-card.neutral::before  { background: var(--accent); }
+
+  .kpi-card .card-num   { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 3px; color: var(--muted); margin-bottom: 16px; text-transform: uppercase; }
+  .kpi-card .card-title { font-size: 13px; font-weight: 400; color: var(--muted); margin-bottom: 20px; letter-spacing: 0.3px; line-height: 1.4; }
+  .kpi-card .real-value { font-family: 'Bebas Neue', sans-serif; font-size: 52px; line-height: 1; color: var(--text); margin-bottom: 4px; }
+  .kpi-card .real-label { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 3px; color: var(--muted); text-transform: uppercase; margin-bottom: 24px; }
+
+  .progress-track { height: 3px; background: var(--border); border-radius: 2px; margin-bottom: 20px; overflow: hidden; }
+  .progress-fill  { height: 100%; border-radius: 2px; transition: width 1.2s cubic-bezier(0.16,1,0.3,1); }
+  .negative .progress-fill { background: var(--red); }
+  .warn     .progress-fill { background: var(--orange); }
+  .positive .progress-fill { background: var(--green); }
+  .neutral  .progress-fill { background: var(--accent); }
+
+  .stats-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .stat-item .stat-label { font-family: 'DM Mono', monospace; font-size: 8px; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; margin-bottom: 4px; }
+  .stat-item .stat-value { font-family: 'DM Mono', monospace; font-size: 13px; font-weight: 500; color: var(--text); }
+  .stat-item .stat-value.neg { color: var(--red); }
+  .stat-item .stat-value.warn { color: var(--orange); }
+  .stat-item .stat-value.pos { color: var(--green); }
+
+  .pct-badge { position: absolute; top: 28px; right: 28px; font-family: 'Bebas Neue', sans-serif; font-size: 36px; line-height: 1; }
+  .pct-badge.neg { color: var(--red); }
+  .pct-badge.warn { color: var(--orange); }
+  .pct-badge.pos { color: var(--green); }
+
+  .ratio-display { display: flex; align-items: center; gap: 0; margin: 16px 0 20px; }
+  .ratio-seg { height: 40px; display: flex; align-items: center; justify-content: center; font-family: 'DM Mono', monospace; font-size: 11px; font-weight: 500; transition: width 1.2s cubic-bezier(0.16,1,0.3,1); }
+  .ratio-seg.real-seg { background: var(--red); color: #000; }
+  .ratio-seg.goal-seg { background: var(--border); color: var(--muted); }
+
+  .pnl-section { margin-top: 40px; animation: fadeUp 0.6s 0.3s ease both; opacity: 0; animation-fill-mode: forwards; }
+  .pnl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+  .pnl-block { background: var(--surface); padding: 28px; }
+  .pnl-block h3 { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 3px; color: var(--muted); text-transform: uppercase; margin-bottom: 20px; }
+
+  /* P&L rows are a 5-column grid so Real / Meta / Var. / Monto align across
+     rows like a true financial table. Header row labels the columns once. */
+  .pnl-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 75px 65px 90px 160px;
+    align-items: center;
+    column-gap: 14px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .pnl-row:last-child { border-bottom: none; }
+  .pnl-row .pnl-label { font-size: 14px; color: var(--muted); }
+  .pnl-row .pnl-val   { font-family: 'DM Mono', monospace; font-size: 14px; color: var(--text); text-align: right; }
+  .pnl-row.bold .pnl-label, .pnl-row.bold .pnl-val { font-weight: 500; color: var(--text); }
+  .pnl-row.sub .pnl-label { padding-left: 16px; font-size: 13px; }
+  .pnl-row.total { border-top: 1px solid var(--border); padding-top: 14px; }
+  .pnl-row.total .pnl-label, .pnl-row.total .pnl-val { font-weight: 500; color: var(--text); font-size: 15px; }
+  .pnl-row.net .pnl-val { font-family: 'Bebas Neue', sans-serif; font-size: 28px; line-height: 1; }
+  .pnl-row.header { padding: 4px 0 10px; border-bottom: 1px solid var(--border); }
+  .pnl-row.header .pnl-col-h {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-align: right;
+  }
+
+  /* Single honest stacked bar — all segments share Income as denominator. */
+  .pnl-flow {
+    display: flex;
+    height: 14px;
+    border-radius: 2px;
+    overflow: hidden;
+    margin: 4px 0 16px;
+    background: var(--border);
+  }
+  .pnl-flow .flow-seg {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 1px;
+    color: #000;
+    white-space: nowrap;
+    overflow: hidden;
+    transition: width 1.2s cubic-bezier(0.16,1,0.3,1);
+  }
+  .pnl-flow .flow-cogs { background: var(--green);  }
+  .pnl-flow .flow-sal  { background: var(--red);    }
+  .pnl-flow .flow-oth  { background: var(--orange); }
+  .pnl-flow .flow-net  { background: var(--accent); }
+
+  .pnl-flow-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .pnl-flow-legend .leg { display: inline-flex; align-items: center; gap: 6px; }
+  .pnl-flow-legend .swatch { width: 8px; height: 8px; border-radius: 1px; display: inline-block; }
+
+  .pill { font-family: 'DM Mono', monospace; font-size: 11px; padding: 3px 8px; border-radius: 2px; font-weight: 500; }
+  .pill.neg { background: var(--red-dim); color: var(--red); }
+  .pill.warn { background: var(--orange-dim); color: var(--orange); }
+  .pill.pos { background: var(--green-dim); color: var(--green); }
+
+  /* ── Distribution-vs-meta cells (Mission 14) ────────────────────────
+     Right-aligned monospace cells that live inside .pnl-row's grid so
+     Real / Meta / Var. line up across every row like a financial table. */
+  .pnl-row .pl-cell {
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    color: var(--text);
+    text-align: right;
+  }
+  .pnl-row .pl-cell.muted { color: var(--muted); }
+  .pnl-row .pl-cell.pos   { color: var(--green); }
+  .pnl-row .pl-cell.warn  { color: var(--orange); }
+  .pnl-row .pl-cell.neg   { color: var(--red); }
+
+  /* ── Posición de Efectivo (Mission 09 — Cash on Hand) ──────────────
+     Single full-width block. Total in DOP, per-account breakdown shows
+     native currency next to DOP-equivalent. FX provenance caption
+     surfaces the rate source ("Banco Popular · hace 3h") for audit. */
+  .eft-section { margin-top: 40px; animation: fadeUp 0.6s 0.32s ease both; opacity: 0; animation-fill-mode: forwards; }
+  .eft-block { background: var(--surface); padding: 28px; }
+  .eft-block h3 {
+    font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 3px;
+    color: var(--muted); text-transform: uppercase; margin-bottom: 16px;
+  }
+  .eft-total { font-family: 'Bebas Neue', sans-serif; font-size: 56px; line-height: 1; letter-spacing: 1px; color: var(--accent); }
+  .eft-sub { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted); margin: 8px 0 4px; letter-spacing: 0.5px; }
+  .eft-fx { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); margin-bottom: 22px; letter-spacing: 0.5px; }
+  .eft-fx .src { color: var(--text); }
+  .eft-fx .src.fallback, .eft-fx .src.stale_cache { color: var(--orange); }
+  .eft-divider { height: 1px; background: var(--border); margin: 4px 0 18px; }
+  .eft-table { width: 100%; border-collapse: collapse; font-family: 'DM Mono', monospace; font-size: 13px; }
+  .eft-table thead th {
+    text-align: left; padding: 8px 6px;
+    font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--muted); font-weight: 500;
+    border-bottom: 1px solid var(--border);
+  }
+  .eft-table tbody td { padding: 9px 6px; border-bottom: 1px solid var(--border); }
+  .eft-table tbody tr:last-child td { border-bottom: none; }
+  .eft-table .col-num { text-align: right; }
+  .eft-table .currency-tag { font-size: 10px; color: var(--muted); margin-left: 4px; }
+
+  /* ── Cuentas pendientes (Missions 10 — CxC + 11 — CxP) ──────────────
+     Single-column stacked layout (one block per row, full width). Each
+     block has a collapsible header — click h3 to fold/unfold the body. */
+  .cta-section { margin-top: 40px; animation: fadeUp 0.6s 0.35s ease both; opacity: 0; animation-fill-mode: forwards; }
+  .cta-grid { display: grid; grid-template-columns: 1fr; gap: 2px; }
+  .cta-block { background: var(--surface); padding: 28px; }
+  .cta-block h3 {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+  .cta-block h3:hover { color: var(--text); }
+  .cta-block h3 .chevron {
+    font-size: 14px;
+    transition: transform 0.2s ease;
+    color: var(--muted);
+  }
+  .cta-block[data-collapsed="true"] h3 .chevron { transform: rotate(-90deg); }
+  .cta-block[data-collapsed="true"] .cta-body { display: none; }
+  .cta-block[data-collapsed="true"] h3 { margin-bottom: 0; }
+  .cta-total { font-family: 'Bebas Neue', sans-serif; font-size: 56px; line-height: 1; letter-spacing: 1px; }
+  .cta-sub { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted); margin: 8px 0 22px; letter-spacing: 0.5px; }
+
+  /* Plain divider between subtitle and aging cards. */
+  .cta-divider { height: 1px; background: var(--border); margin: 4px 0 18px; }
+
+  /* Aging bucket pill row */
+  .cta-aging { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-bottom: 18px; }
+  .cta-aging .ab { padding: 8px 6px; background: var(--bg); border-radius: 2px; }
+  .cta-aging .ab .ab-label { font-family: 'DM Mono', monospace; font-size: 8px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); }
+  .cta-aging .ab .ab-count { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text); margin-top: 4px; }
+  .cta-aging .ab .ab-amt   { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--text); margin-top: 2px; font-weight: 500; }
+  .cta-aging .ab.al_dia { box-shadow: inset 0 -4px 0 var(--green); }
+  .cta-aging .ab.b1_30  { box-shadow: inset 0 -4px 0 #d4d300; }
+  .cta-aging .ab.b31_60 { box-shadow: inset 0 -4px 0 var(--orange); }
+  .cta-aging .ab.b61_90 { box-shadow: inset 0 -4px 0 #ff7a00; }
+  .cta-aging .ab.mas_90 { box-shadow: inset 0 -4px 0 var(--red); }
+
+  /* Drill-down table */
+  .cta-table-wrap { max-height: 280px; overflow-y: auto; border-top: 1px solid var(--border); }
+  .cta-table { width: 100%; border-collapse: collapse; font-family: 'DM Mono', monospace; font-size: 12px; }
+  .cta-table thead th {
+    position: sticky; top: 0;
+    background: var(--surface);
+    text-align: left; padding: 8px 6px;
+    font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--muted); font-weight: 500;
+    border-bottom: 1px solid var(--border);
+  }
+  .cta-table tbody td { padding: 7px 6px; border-bottom: 1px solid var(--border); }
+  .cta-table tbody tr:last-child td { border-bottom: none; }
+  .cta-table .col-num { text-align: right; }
+  .cta-table .days-over.al_dia  { color: var(--muted); }
+  .cta-table .days-over.b1_30   { color: #d4d300; }
+  .cta-table .days-over.b31_60  { color: var(--orange); }
+  .cta-table .days-over.b61_90  { color: #ff7a00; }
+  .cta-table .days-over.mas_90  { color: var(--red); }
+  .cta-table .col-party { max-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cta-empty { padding: 20px; text-align: center; color: var(--muted); font-family: 'DM Mono', monospace; font-size: 11px; }
+
+  /* ── Punto de Equilibrio + Reserva (Mission 12) ─────────────────────
+     Three stat cards in a row: break-even real vs meta, reserva cobertura %,
+     meses cubiertos. Color cues: green when on/above target, orange for
+     thin coverage, red for below. */
+  .pe-section { margin-top: 40px; animation: fadeUp 0.6s 0.36s ease both; opacity: 0; animation-fill-mode: forwards; }
+  .pe-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }
+  .pe-card { background: var(--surface); padding: 28px; }
+  .pe-card .pe-label { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 2.5px; color: var(--muted); text-transform: uppercase; }
+  .pe-card .pe-big { font-family: 'Bebas Neue', sans-serif; font-size: 56px; line-height: 1; letter-spacing: 1px; margin: 16px 0 4px; color: var(--text); }
+  .pe-card .pe-big.pos  { color: var(--green); }
+  .pe-card .pe-big.warn { color: var(--orange); }
+  .pe-card .pe-big.neg  { color: var(--red); }
+  .pe-card .pe-meta { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted); margin-top: 10px; line-height: 1.5; }
+  .pe-card .pe-meta .strong { color: var(--text); }
+
+  /* ── Flujo Proyectado (Mission 13) ──────────────────────────────────
+     Horizontal waterfall card. Each component sits in its own cell with
+     a ± operator between cells. Final cell highlighted as the result. */
+  .fp-section { margin-top: 40px; animation: fadeUp 0.6s 0.4s ease both; opacity: 0; animation-fill-mode: forwards; }
+  .fp-block { background: var(--surface); padding: 28px; }
+  .fp-block h3 { font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 3px; color: var(--muted); text-transform: uppercase; margin-bottom: 16px; }
+  .fp-flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 0; }
+  .fp-cell {
+    flex: 1 1 110px;
+    padding: 14px 12px;
+    background: var(--bg);
+    border-radius: 2px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 76px;
+  }
+  .fp-cell .fp-cell-label { font-family: 'DM Mono', monospace; font-size: 8.5px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .fp-cell .fp-cell-val { font-family: 'DM Mono', monospace; font-size: 14px; color: var(--text); font-weight: 500; }
+  .fp-cell.add  { box-shadow: inset 0 -3px 0 var(--green); }
+  .fp-cell.sub  { box-shadow: inset 0 -3px 0 var(--red); }
+  .fp-cell.result {
+    flex: 1 1 160px;
+    background: var(--surface);
+    border: 1px solid var(--accent);
+    box-shadow: none;
+  }
+  .fp-cell.result .fp-cell-val { font-family: 'Bebas Neue', sans-serif; font-size: 32px; line-height: 1; letter-spacing: 1px; color: var(--accent); }
+  .fp-cell.result.neg { border-color: var(--red); }
+  .fp-cell.result.neg .fp-cell-val { color: var(--red); }
+  .fp-op {
+    display: flex; align-items: center; justify-content: center;
+    padding: 0 6px;
+    font-family: 'DM Mono', monospace; font-size: 18px; color: var(--muted);
+    user-select: none;
+  }
+  .fp-note { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); margin-top: 14px; line-height: 1.5; }
+  /* Real-vs-Plan comparison block: trailing 3-month run-rate alongside the
+     plan's fixed numbers so the break-even drift is visible without leaving
+     the dashboard. */
+  .fp-info {
+    display: inline-block; margin-left: 6px;
+    width: 14px; height: 14px; border-radius: 50%;
+    background: var(--muted); color: var(--bg);
+    text-align: center; font-family: 'DM Mono', monospace;
+    font-size: 9px; line-height: 14px; font-weight: 700;
+    cursor: help; user-select: none; opacity: 0.55;
+  }
+  .fp-info:hover { opacity: 1; }
+  .fp-compare { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--border); }
+  .fp-compare-title { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; display: flex; align-items: center; }
+  .fp-compare-grid { display: grid; gap: 2px; font-family: 'DM Mono', monospace; font-size: 11px; }
+  .fp-compare-row { display: grid; grid-template-columns: 1.7fr 1fr 1fr 1fr; padding: 7px 4px; align-items: baseline; gap: 8px; }
+  .fp-compare-row.header { font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); padding-bottom: 4px; }
+  .fp-compare-row.sum { border-top: 1px solid var(--border); margin-top: 4px; padding-top: 11px; }
+  .fp-compare-row.sum .lbl { color: var(--text); }
+  .fp-compare-row .lbl { color: var(--muted); }
+  .fp-compare-row .val { text-align: right; color: var(--text); }
+  .fp-compare-row .val .pos { color: var(--green); }
+  .fp-compare-row .val .neg { color: var(--red); }
+
+  /* ── Cobros monthly chart (Mission 15) ──────────────────────────────
+     Pure-SVG grouped-bar chart, no dependencies. Current year = filled
+     bars (accent), prior year = outlined bars (muted). Cumulative YTD
+     overlaid as two thin lines so the user can see year-over-year pace
+     in addition to per-month volume. */
+  .cob-section { margin-top: 40px; animation: fadeUp 0.6s 0.45s ease both; opacity: 0; animation-fill-mode: forwards; }
+  .cob-block { background: var(--surface); padding: 28px; }
+  .cob-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 18px; gap: 16px; flex-wrap: wrap; }
+  .cob-title { font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 3px; color: var(--muted); text-transform: uppercase; }
+  .cob-legend { display: flex; gap: 16px; font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 1px; color: var(--muted); text-transform: uppercase; }
+  .cob-legend .leg { display: inline-flex; align-items: center; gap: 6px; }
+  .cob-legend .sw-fill { width: 10px; height: 10px; background: var(--accent); border-radius: 1px; }
+  .cob-legend .sw-stroke { width: 10px; height: 10px; border: 1.5px solid var(--muted); border-radius: 1px; }
+  .cob-legend .sw-line  { width: 14px; height: 2px; background: var(--accent); }
+  .cob-legend .sw-line.prior { background: var(--muted); }
+  .cob-svg-wrap { width: 100%; overflow: hidden; }
+  .cob-svg { width: 100%; height: auto; display: block; }
+  .cob-svg .grid line   { stroke: var(--border); stroke-width: 1; shape-rendering: crispEdges; }
+  .cob-svg .axis text   { font-family: 'DM Mono', monospace; font-size: 10px; fill: var(--muted); }
+  .cob-svg .axis-y text { text-anchor: end; }
+  .cob-svg .axis-x text { text-anchor: middle; }
+  .cob-svg .bar-cur { fill: var(--accent); }
+  .cob-svg .bar-pri { fill: none; stroke: var(--muted); stroke-width: 1.2; }
+  .cob-svg .ytd-cur { fill: none; stroke: var(--accent); stroke-width: 1.5; opacity: 0.7; stroke-dasharray: 0; }
+  .cob-svg .ytd-pri { fill: none; stroke: var(--muted); stroke-width: 1.2; opacity: 0.6; stroke-dasharray: 4 3; }
+  .cob-svg .ytd-dot { fill: var(--accent); }
+  .cob-svg .ytd-dot.prior { fill: var(--muted); }
+
+  /* ── Comparatives (MoM / YoY / YTD) ───────────────────────────────── */
+  .cmp-section { margin-top: 40px; animation: fadeUp 0.6s 0.4s ease both; opacity: 0; animation-fill-mode: forwards; }
+  .cmp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }
+  .cmp-card { background: var(--surface); padding: 24px 28px; display: flex; flex-direction: column; gap: 12px; }
+  .cmp-card .cmp-label { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 3px; color: var(--muted); text-transform: uppercase; }
+  .cmp-card .cmp-delta { font-family: 'Bebas Neue', sans-serif; font-size: 52px; line-height: 1; letter-spacing: 1px; }
+  .cmp-card .cmp-delta.positive { color: var(--green); }
+  .cmp-card .cmp-delta.negative { color: var(--red); }
+  .cmp-card .cmp-delta.neutral  { color: var(--muted); }
+  .cmp-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    border-top: 1px solid var(--border);
+    padding-top: 14px;
+    position: relative;
+  }
+  .cmp-split::before {
+    content: '';
+    position: absolute;
+    top: 14px;
+    bottom: 0;
+    left: 50%;
+    width: 1px;
+    background: var(--border);
+  }
+  .cmp-split .cmp-col { display: flex; flex-direction: column; gap: 6px; padding-right: 12px; }
+  .cmp-split .cmp-col + .cmp-col { padding-left: 12px; padding-right: 0; }
+  .cmp-split .col-label { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; }
+  .cmp-split .col-amt   { font-family: 'Bebas Neue', sans-serif; font-size: 26px; line-height: 1; color: var(--accent); letter-spacing: 0.5px; }
+  .cmp-split .col-amt.prior { color: var(--muted); }
+
+  .proj-section { margin-top: 40px; animation: fadeUp 0.6s 0.5s ease both; opacity: 0; animation-fill-mode: forwards; }
+  .proj-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }
+  .proj-card { background: var(--surface); padding: 28px; position: relative; overflow: hidden; }
+  .proj-card::after { content: attr(data-scenario); position: absolute; bottom: -10px; right: -5px; font-family: 'Bebas Neue', sans-serif; font-size: 80px; color: rgba(255,255,255,0.02); line-height: 1; pointer-events: none; white-space: nowrap; }
+  .proj-card .scenario-label { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 3px; color: var(--muted); text-transform: uppercase; margin-bottom: 20px; }
+  .proj-card .proj-target { font-family: 'Bebas Neue', sans-serif; font-size: 40px; color: var(--text); line-height: 1; margin-bottom: 4px; }
+  .proj-card .proj-target-label { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; margin-bottom: 20px; }
+  .proj-divider { height: 1px; background: var(--border); margin: 16px 0; }
+  .proj-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .proj-row .plabel { font-size: 12px; color: var(--muted); }
+  .proj-row .pval   { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--text); }
+  .proj-pct { margin-top: 16px; border-radius: 2px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; }
+  .proj-pct .pp-label { font-size: 11px; color: var(--muted); }
+  .proj-pct .pp-val   { font-family: 'Bebas Neue', sans-serif; font-size: 28px; }
+
+  .proj-card:nth-child(1) { border-top: 2px solid #555; }
+  .proj-card:nth-child(2) { border-top: 2px solid #888; }
+  .proj-card:nth-child(3) { border-top: 2px solid var(--accent); }
+  .proj-card:nth-child(3) .proj-target { color: var(--accent); }
+
+  footer { margin-top: 60px; padding-top: 24px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+  footer .f-left { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 3px; color: var(--muted); text-transform: uppercase; }
+  footer .f-right { font-family: 'Bebas Neue', sans-serif; font-size: 20px; color: var(--muted); letter-spacing: 2px; }
+
+  /* Period pickers — Year + Month side-by-side */
+  .period-pickers {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+    width: 100%;
+  }
+  .period-pickers select {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 3px;
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 5px 10px;
+    text-transform: uppercase;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+    flex: 1;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .period-pickers select:focus { outline: none; border-color: var(--accent); color: var(--text); }
+  .period-pickers select:hover { border-color: var(--accent); color: var(--text); }
+  .period-pickers select option { background: #111; color: var(--text); letter-spacing: 1px; }
+  .period-pickers select option:disabled { color: #444; }
+  #year-selector { flex: 0 0 70px; }
+
+  /* QBO sync indicator. Thresholds assume cron cadence of 6h.
+     Doubles as a click-to-sync button (M21) — see bottom of file. */
+  .sync-pill {
+    display: flex;
+    width: 100%;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 3px;
+    padding: 5px 10px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    color: var(--muted);
+    cursor: pointer;
+    background: transparent;
+    transition: color 0.2s, border-color 0.2s, background 0.2s;
+  }
+  .sync-pill:hover:not(:disabled) { background: rgba(255,255,255,0.04); }
+  .sync-pill:disabled { cursor: progress; }
+  .sync-pill .sync-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--muted);
+  }
+  .sync-pill.ok    { color: var(--green);  border-color: var(--green-dim); }
+  .sync-pill.ok    .sync-dot { background: var(--green);  box-shadow: 0 0 6px var(--green); }
+  .sync-pill.stale { color: var(--orange); border-color: var(--orange-dim); }
+  .sync-pill.stale .sync-dot { background: var(--orange); }
+  .sync-pill.fail  { color: var(--red);    border-color: var(--red-dim); }
+  .sync-pill.fail  .sync-dot { background: var(--red);    box-shadow: 0 0 6px var(--red); }
+  /* In-flight: pulse the whole pill + a gentle dot ripple. */
+  .sync-pill.syncing {
+    color: var(--text);
+    border-color: var(--text);
+    animation: syncPulse 1.4s ease-in-out infinite;
+  }
+  .sync-pill.syncing .sync-dot {
+    background: var(--text);
+    animation: syncDotRipple 1.2s ease-in-out infinite;
+  }
+  @keyframes syncPulse {
+    0%,100% { opacity: 1; }
+    50%     { opacity: 0.55; }
+  }
+  @keyframes syncDotRipple {
+    0%,100% { box-shadow: 0 0 0 0 rgba(255,255,255,0.55); }
+    70%     { box-shadow: 0 0 0 6px rgba(255,255,255,0); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .kpi-card:nth-child(1) { animation-delay: 0.05s; }
+  .kpi-card:nth-child(2) { animation-delay: 0.10s; }
+  .kpi-card:nth-child(3) { animation-delay: 0.15s; }
+  .kpi-card:nth-child(4) { animation-delay: 0.20s; }
+
+  /* Skeleton shimmer */
+  .shimmer { background: linear-gradient(90deg, var(--surface) 25%, var(--surface2) 50%, var(--surface) 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; border-radius: 2px; }
+  @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+  @media (max-width: 900px) {
+    .wrapper { padding: 32px 24px; }
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .kpi-grid-4 { grid-template-columns: repeat(2, 1fr); }
+    .kpi-grid-2 { grid-template-columns: 1fr; }
+    .proj-grid { grid-template-columns: repeat(2, 1fr); }
+    .pnl-grid  { grid-template-columns: 1fr; }
+    /* Sections shipped this session — collapse multi-col grids at tablet width. */
+    .pe-grid   { grid-template-columns: 1fr; }
+    .cmp-grid  { grid-template-columns: 1fr; }
+    .period { font-size: 36px; }
+    .real-value { font-size: 42px; }
+    .pct-badge  { font-size: 28px; }
+  }
+
+  @media (max-width: 600px) {
+    .wrapper { padding: 20px 16px; }
+    header { flex-direction: column; align-items: flex-start; gap: 16px; margin-bottom: 32px; }
+    .header-right { text-align: left; }
+    .period { font-size: 32px; }
+    .kpi-grid, .kpi-grid-4, .kpi-grid-2, .proj-grid, .pnl-grid { grid-template-columns: 1fr; }
+    .kpi-card, .pnl-block, .proj-card { padding: 20px 16px; }
+    .real-value { font-size: 48px; }
+    .pct-badge  { position: static; display: inline-block; font-size: 32px; margin-bottom: 8px; }
+    .stats-row  { gap: 8px; }
+    .stat-item .stat-value { font-size: 11px; }
+    .ratio-seg.real-seg { min-width: 48px; font-size: 9px; }
+    footer { flex-direction: column; align-items: flex-start; gap: 8px; }
+
+    /* ── Mobile rules for sections shipped 2026-04-29 ────────────────
+       Strategy: keep desktop CSS untouched, restructure only at <600px.
+       Drill-down tables hide low-priority columns (Doc, Vence, Tipo) so
+       Cliente / Días / Saldo stay scannable. P&L rows go two-line with
+       Real/Meta/Var compressed below Label+Monto. Flujo Proyectado
+       stacks vertically. Cobros chart scrolls horizontally. */
+
+    /* Block-level padding for the new section blocks */
+    .eft-block, .cta-block, .pe-card, .fp-block, .cob-block { padding: 22px 16px; }
+
+    /* 02 — P&L: collapse 5-col grid to two-line layout per row.
+       Label + Monto on top (with grid-row 1), Real/Meta/Var on row 2. */
+    .pnl-row {
+      grid-template-columns: 1fr auto auto auto;
+      column-gap: 10px;
+      row-gap: 4px;
+    }
+    .pnl-row .pnl-label { grid-column: 1 / 5; grid-row: 1; }
+    .pnl-row .pnl-val   { grid-column: 1 / 5; grid-row: 1; justify-self: end; }
+    .pnl-row .pl-cell   { grid-row: 2; font-size: 12px; }
+    .pnl-row .pl-cell:nth-of-type(1) { grid-column: 2; }   /* Real */
+    .pnl-row .pl-cell:nth-of-type(2) { grid-column: 3; }   /* Meta */
+    .pnl-row .pl-cell:nth-of-type(3) { grid-column: 4; }   /* Var. */
+    /* Header row stays 4-col but right-aligned to match the 3 pl-cells */
+    .pnl-row.header .pnl-col-h:nth-of-type(1) { grid-column: 1 / 5; grid-row: 1; display: none; }  /* hide "Monto" — implied by row 1 */
+    .pnl-row.header .pnl-col-h:nth-of-type(2),
+    .pnl-row.header .pnl-col-h:nth-of-type(3),
+    .pnl-row.header .pnl-col-h:nth-of-type(4) { grid-row: 2; }
+    /* AGI row — its inner div spans cols 4/6 on desktop; keep it right-aligned */
+    .pnl-row.total > div { grid-column: 1 / 5 !important; grid-row: 1; justify-self: end; }
+    /* Bold/total/net rows have empty <span></span> placeholders for grid 2-4 — hide them */
+    .pnl-row > span:empty { display: none; }
+
+    /* 03 — Efectivo: hide Tipo column to free up width for amounts */
+    .eft-table thead th:nth-child(2),
+    .eft-table tbody td:nth-child(2) { display: none; }
+    .eft-table { font-size: 12px; }
+    .eft-total { font-size: 44px; }
+
+    /* 04 — Cuentas aging cards: 5-col → 2-col grid wrap (5 items → 3 rows of 2 + 1 leftover) */
+    .cta-aging { grid-template-columns: repeat(2, 1fr); }
+    /* 04 — Cuentas drill-down table: hide Doc + Vence, keep Cliente/Días/Saldo */
+    .cta-table thead th:nth-child(2),
+    .cta-table tbody td:nth-child(2),
+    .cta-table thead th:nth-child(3),
+    .cta-table tbody td:nth-child(3) { display: none; }
+    .cta-table { font-size: 12px; }
+    .cta-total { font-size: 44px; }
+
+    /* 06 — Flujo Proyectado: vertical stack — each cell on its own row.
+       Operators show inline as part of cell labels (already prefixed
+       "+"/"−" in JS) so the standalone .fp-op divs become redundant. */
+    .fp-flow { flex-direction: column; gap: 4px; }
+    .fp-cell { flex: 1 1 auto; min-height: auto; padding: 12px 14px;
+               flex-direction: row; justify-content: space-between; align-items: center; }
+    .fp-cell .fp-cell-label { margin-bottom: 0; }
+    .fp-cell.result .fp-cell-val { font-size: 28px; }
+    .fp-op { display: none; }    /* operators redundant in vertical layout */
+
+    /* 08 — Cobros chart: enable horizontal scroll instead of crushing the SVG.
+       The viewBox keeps its 1100×360 ratio; user swipes left-right to scan. */
+    .cob-svg-wrap { overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; }
+    .cob-svg-wrap .cob-svg { min-width: 720px; }
+    .cob-legend { font-size: 9px; gap: 10px; }
+    .cob-head { gap: 10px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo-block">
+      <h1>PULS<span>O</span></h1>
+      <div class="subtitle" style="margin-top:10px;">Dashboard Financiero · Demo</div>
+    </div>
+    <div class="header-right">
+      <button id="sync-indicator" class="sync-pill" type="button"
+              title="Click para sincronizar con QuickBooks ahora">
+        <span class="sync-dot"></span><span id="sync-text">SYNC</span>
+      </button>
+      <div id="data-quality-pill" class="sync-pill stale"
+           style="display:none; margin-top:6px; cursor:help;">
+        <span class="sync-dot"></span><span id="data-quality-text"></span>
+      </div>
+      <div class="period" id="period-label">—</div>
+      <div class="period-sub">Período Mensual</div>
+      <div class="period-pickers">
+        <select id="year-selector" title="Seleccionar año"></select>
+        <select id="month-selector" title="Seleccionar mes"></select>
+      </div>
+    </div>
+  </header>
+
+  <!-- KPI SECTION -->
+  <div id="kpi-section-title" class="section-title">01 — Indicadores KPI · Cotizaciones &amp; Facturas</div>
+  <div id="kpi-row-1" class="kpi-grid" style="margin-bottom:2px;"></div>
+  <div id="kpi-row-2" class="kpi-grid-4" style="margin-bottom:2px;"></div>
+  <div id="kpi-row-3" class="kpi-grid-2" style="margin-bottom:40px;"></div>
+  <div id="kpi-historical-notice" style="display:none;margin-bottom:40px;padding:14px 18px;border:1px solid var(--border);border-radius:8px;color:var(--text-dim);font-size:13px;">
+    Período histórico — KPIs operacionales (cotizaciones, facturas, cobros del mes) no disponibles para este período. Se muestran solo P&amp;L y comparativas.
+  </div>
+
+  <!-- P&L SECTION -->
+  <div id="pnl-section" class="pnl-section"></div>
+
+  <!-- POSICIÓN DE EFECTIVO (Mission 09 — Cash on Hand) -->
+  <div id="eft-section" class="eft-section"></div>
+
+  <!-- CUENTAS PENDIENTES (Missions 10 — CxC + 11 — CxP) -->
+  <div id="cta-section" class="cta-section"></div>
+
+  <!-- PUNTO DE EQUILIBRIO + RESERVA (Mission 12) -->
+  <div id="pe-section" class="pe-section"></div>
+
+  <!-- FLUJO PROYECTADO (Mission 13) -->
+  <div id="fp-section" class="fp-section"></div>
+
+  <!-- COMPARATIVES SECTION (MoM / YoY / YTD for Ingresos & Cobros) -->
+  <div id="cmp-section" class="cmp-section"></div>
+
+  <!-- INGRESOS MONTHLY CHART (year vs prior, month by month) -->
+  <div id="ing-section" class="cob-section"></div>
+
+  <!-- COBROS MONTHLY CHART (Mission 15) -->
+  <div id="cob-section" class="cob-section"></div>
+
+  <!-- PROJECTION SECTION -->
+  <div id="proj-section" class="proj-section"></div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="f-left" id="last-updated">Generado · Demo · Datos ficticios</div>
+    <div class="f-right">PULSO ✦</div>
+  </footer>
+
+</div>
+
+<script>
+// ── Projection targets (annual goals — edit here) ─────────────────────────
+const PROJ_TARGETS = [
+  { label: "Escenario Esperado", scenario: "A", target: 54_000_000 },
+  { label: "Escenario Deseado",  scenario: "B", target: 60_000_000 },
+  { label: "Escenario Soñado ✦", scenario: "C", target: 72_000_000 },
+];
+
+// ── Month labels ──────────────────────────────────────────────────────────
+const MONTHS = ["ENE","FEB","MAR","ABR","MAY","JUN","JUL","AGO","SEP","OCT","NOV","DIC"];
+const MONTHS_FULL = ["ENERO","FEBRERO","MARZO","ABRIL","MAYO","JUNIO","JULIO","AGOSTO","SEPTIEMBRE","OCTUBRE","NOVIEMBRE","DICIEMBRE"];
+
+// ── Formatters ────────────────────────────────────────────────────────────
+function fmtM(n) {
+  const a = Math.abs(n);
+  let s;
+  if (a >= 1_000_000) s = "$" + (a / 1_000_000).toFixed(2) + "M";
+  else if (a >= 1_000) s = "$" + (a / 1_000).toFixed(1) + "K";
+  else                 s = "$" + a.toFixed(0);
+  const short = n < 0 ? "-" + s : s;
+  const exact = (n < 0 ? "-" : "") + "$" + a.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return `<span title="${exact}">${short}</span>`;
+}
+
+function fmtExact(n) {
+  const a = Math.abs(n);
+  const s = "$" + a.toLocaleString("en-US", { maximumFractionDigits: 0 });
+  return n < 0 ? "-" + s : s;
+}
+
+function fmtCount(n) { return (n ?? "—").toString(); }
+
+function fmtPct(n, d = 1) {
+  return (n >= 0 ? "+" : "") + n.toFixed(d) + "%";
+}
+
+// Real-vs-goal percentage for KPI third stats. Older archives can lack a
+// goal (or carry 0) — render "—" instead of NaN%/Infinity%.
+function pctOfGoal(value, goal, digits = 1) {
+  if (goal == null || !isFinite(goal) || goal === 0 || value == null) return "—";
+  return (value / goal * 100).toFixed(digits) + "%";
+}
+
+function fmtPctAbs(n, d = 1) {
+  return (n >= 0 ? "+" : "") + n.toFixed(d) + "%";
+}
+
+function fmtPp(n) {
+  return (n >= 0 ? "+" : "") + n.toFixed(1) + "pp";
+}
+
+function sc(n, pct)  { return n >= 0 ? "pos" : (pct !== undefined && pct >= -5) ? "warn" : "neg"; }
+function scCls(n, pct) { return n >= 0 ? "positive" : (pct !== undefined && pct >= -5) ? "warn" : "negative"; }
+
+function pctOf(real, goal) { return goal ? (real - goal) / goal * 100 : 0; }
+function progress(real, goal) { return goal ? Math.min(real / goal * 100, 100) : 0; }
+
+// ── KPI Card HTML builder ─────────────────────────────────────────────────
+function kpiCard(num, title, realLabel, real, goal, valFmt, stat3label, stat3val) {
+  const delta    = real - goal;
+  const pct      = pctOf(real, goal);
+  const prog     = progress(real, goal);
+  const status   = scCls(delta, pct);
+  const badgeCls = sc(delta, pct);
+  const varCls   = sc(delta, pct);
+  const badgeTxt = fmtPct(pct);
+  const numPad   = String(num).padStart(2, "0");
+
+  return `
+    <div class="kpi-card ${status}" data-kpi="KPI_${numPad}">
+      <div class="card-num">${numPad}</div>
+      <div class="pct-badge ${badgeCls}">${badgeTxt}</div>
+      <div class="card-title">${title}</div>
+      <div class="real-value">${valFmt(real)}</div>
+      <div class="real-label">${realLabel}</div>
+      <div class="progress-track">
+        <div class="progress-fill" data-target="${prog}%" style="width:0%"></div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-item">
+          <div class="stat-label">Meta</div>
+          <div class="stat-value">${valFmt(goal)}</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">Variación</div>
+          <div class="stat-value ${varCls}">${delta >= 0 ? "+" : ""}${valFmt(delta)}</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">${stat3label}</div>
+          <div class="stat-value ${varCls}">${stat3val}</div>
+        </div>
+      </div>
+    </div>`;
+}
+
+// ── Ratio Card HTML builder ───────────────────────────────────────────────
+function ratioCard(num, title, real, goal, note) {
+  const realPct   = (real * 100).toFixed(1);
+  const goalPct   = (goal * 100).toFixed(1);
+  const diffPp    = (real - goal) * 100;            // + = over goal, - = under
+  const isAhead   = diffPp >= 0;
+  const numPad    = String(num).padStart(2, "0");
+  const realW     = Math.min(real * 100, 100);
+  const goalW     = 100 - realW;
+  const statusCls = isAhead ? "positive" : "negative";
+  const tone      = isAhead ? "pos" : "neg";
+  const segColor  = isAhead ? "var(--green)" : "var(--red)";
+  const boxBg     = isAhead ? "var(--green-dim)" : "var(--red-dim)";
+  const boxColor  = isAhead ? "var(--green)"     : "var(--red)";
+
+  return `
+    <div class="kpi-card ${statusCls}" data-kpi="KPI_${numPad}">
+      <div class="card-num">${numPad}</div>
+      <div class="card-title">${title}</div>
+      <div class="ratio-display">
+        <div class="ratio-seg real-seg" data-target="${realW}%" style="width:0%; background:${segColor};">${realPct}%</div>
+        <div class="ratio-seg goal-seg" data-target="${goalW}%" style="width:100%;"></div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-item">
+          <div class="stat-label">Meta</div>
+          <div class="stat-value">${goalPct}%</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">Real</div>
+          <div class="stat-value ${tone}">${realPct}%</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">Diferencia</div>
+          <div class="stat-value ${tone}">${fmtPp(diffPp)}</div>
+        </div>
+      </div>
+      <div style="margin-top:14px; padding:10px 14px; background:${boxBg}; border-radius:2px; display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-size:11px; color:var(--muted);">${note}</span>
+        <span style="font-family:'Bebas Neue'; font-size:24px; color:${boxColor};">${fmtPctAbs(diffPp)}</span>
+      </div>
+    </div>`;
+}
+
+// ── P&L Block HTML builder ────────────────────────────────────────────────
+// COGS shown as % of Ingresos; Salarios/Otros/Ganancia shown as % of AGI
+// (Ingresos − Costo) so the three components add up to 100% of AGI and align
+// with the plan's distribution targets. The stacked bar still scales everything to
+// Ingresos so the segments visualize honestly.
+function plBlock(title, income, cogs, grossProfit, salaries, otherExp, totalExp, netIncome, goals) {
+  const cogsPct     = income ? cogs / income * 100 : 0;
+  const salPct      = grossProfit ? salaries / grossProfit * 100 : 0;
+  const otherPct    = grossProfit ? otherExp / grossProfit * 100 : 0;
+  const netPct      = grossProfit ? netIncome / grossProfit * 100 : 0;
+  const grossMargin = income ? grossProfit / income * 100 : 0;
+
+  // Plan distribution targets.
+  const cogsMeta  = ((goals && goals.cogs_pct_goal)           ?? 0.25) * 100;
+  const salMeta   = ((goals && goals.salaries_pct_goal)       ?? 0.55) * 100;
+  const otherMeta = ((goals && goals.other_expenses_pct_goal) ?? 0.25) * 100;
+  const netMeta   = ((goals && goals.net_income_pct_goal)     ?? 0.20) * 100;
+
+  const cogsPill    = cogsPct  <= cogsMeta  ? "pos" : "neg";
+  const salPill     = salPct   <= salMeta   ? "pos" : "neg";
+  const otherPill   = otherPct <= otherMeta ? "pos" : "neg";
+  const gpPill      = grossMargin >= 50 ? "pos" : (grossMargin >= 35 ? "warn" : "neg");
+  const netPill     = netPct   >= netMeta   ? "pos" : (netPct >= 0 ? "warn" : "neg");
+
+  // Variación = real − meta, signed, in percentage points. Color follows the
+  // pill tone above (green = on track, red/orange = off track per direction).
+  const fmtPP = (v) => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(1) + "pp";
+  const cogsVar  = fmtPP(cogsPct  - cogsMeta);
+  const salVar   = fmtPP(salPct   - salMeta);
+  const otherVar = fmtPP(otherPct - otherMeta);
+  const netVar   = fmtPP(netPct   - netMeta);
+
+  // Stacked bar segments, all relative to income.
+  const cogsSeg = income ? cogs     / income * 100 : 0;
+  const salSeg  = income ? salaries / income * 100 : 0;
+  const othSeg  = income ? otherExp / income * 100 : 0;
+  const netSeg  = income ? netIncome / income * 100 : 0;
+  const showLabel = (w) => w >= 10;
+
+  // Compose the bar differently depending on profit vs loss.
+  // Profit: four segments sum to 100%.
+  // Loss:   three expense segments scaled to 100% of total-exp + small red "loss" tail to signal overflow.
+  let barHTML;
+  if (netIncome >= 0) {
+    barHTML = `
+      <div class="pnl-flow" aria-label="Distribución de cada peso facturado">
+        <div class="flow-seg flow-cogs" data-target="${cogsSeg}%" style="width:0%">${showLabel(cogsSeg) ? cogsSeg.toFixed(0)+"%" : ""}</div>
+        <div class="flow-seg flow-sal"  data-target="${salSeg}%"  style="width:0%">${showLabel(salSeg)  ? salSeg.toFixed(0)+"%"  : ""}</div>
+        <div class="flow-seg flow-oth"  data-target="${othSeg}%"  style="width:0%">${showLabel(othSeg)  ? othSeg.toFixed(0)+"%"  : ""}</div>
+        <div class="flow-seg flow-net"  data-target="${netSeg}%"  style="width:0%">${showLabel(netSeg)  ? netSeg.toFixed(0)+"%"  : ""}</div>
+      </div>`;
+  } else {
+    // Loss: rescale expenses to 100% so user sees composition; net margin sign is already visible below.
+    const expTotal = cogs + salaries + otherExp;
+    const cW = expTotal ? cogs/expTotal*100 : 0;
+    const sW = expTotal ? salaries/expTotal*100 : 0;
+    const oW = expTotal ? otherExp/expTotal*100 : 0;
+    barHTML = `
+      <div class="pnl-flow" aria-label="Composición del gasto (mes con pérdida)">
+        <div class="flow-seg flow-cogs" data-target="${cW}%" style="width:0%">${showLabel(cW) ? cW.toFixed(0)+"%" : ""}</div>
+        <div class="flow-seg flow-sal"  data-target="${sW}%" style="width:0%">${showLabel(sW) ? sW.toFixed(0)+"%" : ""}</div>
+        <div class="flow-seg flow-oth"  data-target="${oW}%" style="width:0%">${showLabel(oW) ? oW.toFixed(0)+"%" : ""}</div>
+      </div>`;
+  }
+
+  return `
+    <div class="pnl-block">
+      <h3>${title}</h3>
+      ${barHTML}
+      <div class="pnl-flow-legend">
+        <span class="leg"><span class="swatch" style="background:var(--green);"></span>Costo directo</span>
+        <span class="leg"><span class="swatch" style="background:var(--red);"></span>Salarios</span>
+        <span class="leg"><span class="swatch" style="background:var(--orange);"></span>Otros gastos</span>
+        <span class="leg"><span class="swatch" style="background:var(--accent);"></span>${netIncome >= 0 ? "Beneficio neto" : "Pérdida"}</span>
+      </div>
+
+      <div class="pnl-row header">
+        <span></span>
+        <span class="pnl-col-h">Real</span>
+        <span class="pnl-col-h">Meta</span>
+        <span class="pnl-col-h">Var.</span>
+        <span class="pnl-col-h">Monto</span>
+      </div>
+      <div class="pnl-row bold">
+        <span class="pnl-label">Ingresos</span>
+        <span></span>
+        <span></span>
+        <span></span>
+        <span class="pnl-val">${fmtExact(income)}</span>
+      </div>
+      <div class="pnl-row sub">
+        <span class="pnl-label">− Costo directo</span>
+        <span class="pl-cell">${cogsPct.toFixed(1)}%</span>
+        <span class="pl-cell muted">${cogsMeta.toFixed(0)}%</span>
+        <span class="pl-cell ${cogsPill}">${cogsVar}</span>
+        <span class="pnl-val">${fmtExact(cogs)}</span>
+      </div>
+      <div class="pnl-row total">
+        <span class="pnl-label">Ingresos ajustados</span>
+        <div style="grid-column: 4 / 6; display:flex; align-items:center; gap:12px; justify-content:flex-end;">
+          <span class="pill ${gpPill}">margen ${grossMargin.toFixed(1)}%</span>
+          <span class="pnl-val">${fmtExact(grossProfit)}</span>
+        </div>
+      </div>
+      <div class="pnl-row sub">
+        <span class="pnl-label">− Salarios</span>
+        <span class="pl-cell">${salPct.toFixed(1)}%</span>
+        <span class="pl-cell muted">${salMeta.toFixed(0)}%</span>
+        <span class="pl-cell ${salPill}">${salVar}</span>
+        <span class="pnl-val">${fmtExact(salaries)}</span>
+      </div>
+      <div class="pnl-row sub">
+        <span class="pnl-label">− Otros gastos</span>
+        <span class="pl-cell">${otherPct.toFixed(1)}%</span>
+        <span class="pl-cell muted">${otherMeta.toFixed(0)}%</span>
+        <span class="pl-cell ${otherPill}">${otherVar}</span>
+        <span class="pnl-val">${fmtExact(otherExp)}</span>
+      </div>
+      <div class="pnl-row total net">
+        <span class="pnl-label">${netIncome >= 0 ? "Beneficio neto" : "Pérdida"}</span>
+        <span class="pl-cell">${netPct.toFixed(1)}%</span>
+        <span class="pl-cell muted">${netMeta.toFixed(0)}%</span>
+        <span class="pl-cell ${netPill}">${netVar}</span>
+        <span class="pnl-val" style="color:var(--${netIncome >= 0 ? 'green' : 'red'});">${fmtExact(netIncome)}</span>
+      </div>
+    </div>`;
+}
+
+// ── Efectivo Block (Mission 09 — Cash on Hand) ──────────────────────────
+// Single block: big total in DOP, FX-rate provenance caption, per-account
+// table. Native-currency balance shown next to DOP-equivalent so the USD
+// account makes sense at a glance.
+const FX_SRC_LABEL = {
+  bpd:         "Banco Popular",
+  cache:       "Banco Popular (caché)",
+  stale_cache: "Banco Popular (caché expirado)",
+  public:      "API pública",
+  fallback:    "tasa fija",
+};
+function relativeAge(isoString) {
+  if (!isoString) return "";
+  const t = new Date(isoString).getTime();
+  if (!t) return "";
+  const mins = Math.max(0, Math.round((Date.now() - t) / 60000));
+  if (mins < 1)   return "ahora";
+  if (mins < 60)  return `hace ${mins} min`;
+  const hrs = Math.round(mins / 60);
+  if (hrs  < 24)  return `hace ${hrs} h`;
+  const days = Math.round(hrs / 24);
+  return `hace ${days} ${days === 1 ? "día" : "días"}`;
+}
+function efectivoBlock(d) {
+  const accounts = Array.isArray(d.cash_accounts) ? d.cash_accounts : [];
+  if (accounts.length === 0) return "";
+
+  // M24 — Manual cash from a weekly balance sheet (optional data source).
+  // Prefer the manual total when fresh (< 8 days). Fall back to QBO otherwise,
+  // with a visible caveat when manual exists but is stale.
+  const manualFresh = d.manual_cash_fresh === true;
+  const manualTotal = d.manual_cash_total_dop;
+  const manualAsOf  = d.manual_cash_as_of || "";
+  const manualAge   = d.manual_cash_age_days;
+  const usingManual = manualFresh && typeof manualTotal === "number";
+
+  const total   = usingManual ? manualTotal : (d.cash_total_dop ?? 0);
+  const asOf    = d.cash_as_of || "";
+  const rate    = d.fx_usd_dop ?? null;
+  const source  = d.fx_source || "fallback";
+  const fetched = d.fx_fetched_at || "";
+
+  const fxLine = rate !== null
+    ? `Tipo de cambio: <span class="src ${source}">RD$${rate.toFixed(2)}/USD · ${FX_SRC_LABEL[source] || source} · ${relativeAge(fetched)}</span>`
+    : "";
+
+  let manualLine = "";
+  if (usingManual) {
+    const ageTxt = manualAge === 0 ? "hoy" : manualAge === 1 ? "hace 1 día" : `hace ${manualAge} días`;
+    manualLine = `<div class="eft-sub" style="color:#2a8a2a;">Saldo manual · al ${manualAsOf} · ${ageTxt}</div>`;
+  } else if (manualAsOf) {
+    const ageTxt = manualAge != null ? `hace ${manualAge} días` : "fecha desconocida";
+    manualLine = `<div class="eft-sub" style="color:#a06600;">Saldo QBO · manual desactualizado (${manualAsOf}, ${ageTxt}) — actualizar</div>`;
+  }
+
+  // M24 — when the manual sheet is fresh, render rows from manual_cash_accounts
+  // so the per-account table reflects the same source of truth as the total at
+  // the top. Sheet column names look like "Banco Popular Dominicano (DOP)";
+  // strip the parenthetical to derive name + currency.
+  let rowsSource;
+  let rowCount;
+  if (usingManual && d.manual_cash_accounts && typeof d.manual_cash_accounts === "object") {
+    rowsSource = Object.entries(d.manual_cash_accounts).map(([fullName, balance]) => {
+      const m = fullName.match(/^(.+?)\s*\(([A-Z]{3})\)\s*$/);
+      const name      = m ? m[1].trim() : fullName;
+      const currency  = m ? m[2] : "DOP";
+      const balance_dop = currency === "DOP"
+        ? balance
+        : (rate !== null ? balance * rate : null);
+      return { name, subtype: null, currency, balance_native: balance, balance_dop };
+    });
+    rowCount = rowsSource.length;
+  } else {
+    rowsSource = accounts;
+    rowCount   = accounts.length;
+  }
+
+  const rows = rowsSource.map(a => {
+    const native = `${fmtExact(a.balance_native)}<span class="currency-tag">${a.currency}</span>`;
+    const dopCol = a.currency === "DOP"
+      ? "—"
+      : (a.balance_dop !== null && a.balance_dop !== undefined ? fmtExact(a.balance_dop) : "—");
+    return `
+      <tr>
+        <td>${a.name}</td>
+        <td>${a.subtype || "—"}</td>
+        <td class="col-num">${native}</td>
+        <td class="col-num">${dopCol}</td>
+      </tr>`;
+  }).join("");
+
+  const subAsOf = usingManual ? manualAsOf : asOf;
+
+  return `
+    <div class="eft-block">
+      <h3>Posición de Efectivo</h3>
+      <div class="eft-total">${fmtExact(total)}</div>
+      ${manualLine}
+      <div class="eft-sub">${rowCount} cuenta${rowCount === 1 ? "" : "s"}${subAsOf ? ` · al ${subAsOf}` : ""}</div>
+      <div class="eft-fx">${fxLine}</div>
+      <div class="eft-divider"></div>
+      <table class="eft-table">
+        <thead>
+          <tr>
+            <th>Cuenta</th>
+            <th>Tipo</th>
+            <th class="col-num">Saldo (nativo)</th>
+            <th class="col-num">Equivalente RD$</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>`;
+}
+
+// ── Cuentas Block (Missions 10 — CxC + 11 — CxP) ─────────────────────────
+// `kind`: "cxc" | "cxp". `partyHead` is the column header ("Cliente" / "Proveedor").
+// `aging` shape: { al_dia: {count, balance}, "1_30": {…}, "31_60": …, "61_90": …, "mas_90": … }
+// `items` are pre-sorted by qb_sync (oldest first); we cap rendering at 50 to
+// keep the DOM light — the scroll wrapper handles overflow gracefully.
+const AGING_DEFS = [
+  { key: "al_dia", cls: "al_dia", label: "Al día"   },
+  { key: "1_30",   cls: "b1_30",  label: "1–30 d"   },
+  { key: "31_60",  cls: "b31_60", label: "31–60 d"  },
+  { key: "61_90",  cls: "b61_90", label: "61–90 d"  },
+  { key: "mas_90", cls: "mas_90", label: "+90 d"    },
+];
+function bucketOfDays(days) {
+  if (days <= 0)  return "al_dia";
+  if (days <= 30) return "1_30";
+  if (days <= 60) return "31_60";
+  if (days <= 90) return "61_90";
+  return "mas_90";
+}
+function cuentasBlock(title, total, count, aging, items, asOf, partyHead, docLabel) {
+  const safeAging = aging || {};
+  const safeItems = Array.isArray(items) ? items : [];
+  const docNoun = count === 1 ? docLabel.singular : docLabel.plural;
+  const asOfNote = asOf ? ` · al ${asOf}` : "";
+
+  // Aging bucket cards
+  const cards = AGING_DEFS.map(d => {
+    const v = safeAging[d.key] || { count: 0, balance: 0 };
+    return `
+      <div class="ab ${d.cls}">
+        <div class="ab-label">${d.label}</div>
+        <div class="ab-count">${v.count} ${v.count === 1 ? "doc" : "docs"}</div>
+        <div class="ab-amt">${fmtM(v.balance)}</div>
+      </div>`;
+  }).join("");
+
+  // Drill-down rows (cap at 50 visible; scrollable wrapper handles overflow)
+  const rows = safeItems.slice(0, 50).map(it => {
+    const bucket = bucketOfDays(it.days_overdue || 0);
+    const cls = AGING_DEFS.find(d => d.key === bucket)?.cls || "";
+    const due = it.due_date || it.txn_date || "—";
+    const dayTxt = it.days_overdue > 0 ? `+${it.days_overdue}d` : "al día";
+    return `
+      <tr>
+        <td class="col-party" translate="no" title="${(it.party || "").replace(/"/g,'&quot;')}">${it.party || "—"}</td>
+        <td translate="no">${it.doc || "—"}</td>
+        <td>${due}</td>
+        <td class="col-num days-over ${cls}">${dayTxt}</td>
+        <td class="col-num">${fmtExact(it.balance || 0)}</td>
+      </tr>`;
+  }).join("");
+
+  const tableHTML = safeItems.length === 0
+    ? `<div class="cta-empty">Sin documentos pendientes</div>`
+    : `
+      <div class="cta-table-wrap">
+        <table class="cta-table">
+          <thead>
+            <tr>
+              <th>${partyHead}</th>
+              <th>Doc</th>
+              <th>Vence</th>
+              <th class="col-num">Días</th>
+              <th class="col-num">Saldo</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>`;
+
+  return `
+    <div class="cta-block" data-collapsed="false">
+      <h3 onclick="toggleCuentas(this)">
+        <span>${title}</span>
+        <span class="chevron">▾</span>
+      </h3>
+      <div class="cta-body">
+        <div class="cta-total">${fmtExact(total)}</div>
+        <div class="cta-sub">${count} ${docNoun} pendiente${count === 1 ? "" : "s"}${asOfNote}</div>
+        <div class="cta-divider"></div>
+        <div class="cta-aging">${cards}</div>
+        ${tableHTML}
+      </div>
+    </div>`;
+}
+
+function toggleCuentas(headerEl) {
+  const block = headerEl.closest(".cta-block");
+  block.dataset.collapsed = block.dataset.collapsed === "true" ? "false" : "true";
+}
+
+// ── Cobros Monthly Chart (Mission 15) ────────────────────────────────────
+// Pure-SVG grouped bar chart, 2026 vs 2025 + cumulative YTD overlay. The
+// SVG is rendered with a fixed coordinate system (1100×360) and scaled to
+// fill its container; gracefully no-ops when the timeline field is missing.
+function cobrosChart(timeline, label = "Cobros") {
+  if (!timeline || !Array.isArray(timeline.monthly_current)) return "";
+
+  const W = 1100, H = 360;
+  const PAD = { top: 24, right: 28, bottom: 38, left: 70 };
+  const innerW = W - PAD.left - PAD.right;
+  const innerH = H - PAD.top - PAD.bottom;
+
+  const cur = timeline.monthly_current;
+  const pri = timeline.monthly_prior;
+  const ytdC = timeline.ytd_current;
+  const ytdP = timeline.ytd_prior;
+
+  // Y-axis scale — pick a clean max from MONTHLY values only. The YTD
+  // overlay can grow much larger than any single month (a full year's
+  // accumulated total), and including it would crush the bars to invisible
+  // slivers. The YTD lines get clamped to the chart area below.
+  const rawMax = Math.max(0, ...cur, ...pri);
+  // Round up to a "nice" number (next multiple of 1M / 500k / 250k / 100k)
+  const niceMax = (m) => {
+    if (m <= 0) return 1_000_000;
+    const steps = [100_000, 250_000, 500_000, 1_000_000, 2_000_000, 5_000_000, 10_000_000];
+    for (const s of steps) {
+      if (m <= s * 4) return Math.ceil(m / s) * s;
+    }
+    return Math.ceil(m / 5_000_000) * 5_000_000;
+  };
+  const yMax = niceMax(rawMax);
+
+  // Gridline ticks (0, 25%, 50%, 75%, 100%)
+  const ticks = [0, 0.25, 0.5, 0.75, 1].map(t => t * yMax);
+
+  // Plain-text formatter for SVG <text> nodes. fmtM() wraps in <span> for
+  // tooltip support, which breaks SVG parsing — use a string-only variant.
+  const fmtSvg = (n) => {
+    if (n === 0) return "$0";
+    const a = Math.abs(n);
+    if (a >= 1_000_000) return `$${(n / 1_000_000).toFixed(1)}M`;
+    if (a >= 1_000)     return `$${(n / 1_000).toFixed(0)}K`;
+    return `$${n.toFixed(0)}`;
+  };
+
+  const xForMonth = (m) => PAD.left + (m + 0.5) * (innerW / 12);
+  const yFor      = (v) => PAD.top + innerH - (v / yMax) * innerH;
+
+  // Bar layout — two bars per month (current filled, prior outlined)
+  const slotW   = innerW / 12;
+  const groupW  = slotW * 0.62;        // total width of the bar pair
+  const barW    = groupW * 0.46;       // each bar's width
+  const barGap  = groupW - 2 * barW;
+  const groupX0 = (m) => PAD.left + (m + 0.5) * slotW - groupW / 2;
+
+  // Gridlines + Y-axis labels
+  const gridLines = ticks.map(t => {
+    const y = yFor(t);
+    return `<line x1="${PAD.left}" y1="${y}" x2="${W - PAD.right}" y2="${y}"/>`;
+  }).join("");
+  const yLabels = ticks.map(t => {
+    const y = yFor(t);
+    return `<text x="${PAD.left - 10}" y="${y + 4}">${fmtSvg(t)}</text>`;
+  }).join("");
+
+  // X-axis month labels
+  const xLabels = MONTHS.map((m, i) =>
+    `<text x="${xForMonth(i)}" y="${H - 14}">${m}</text>`
+  ).join("");
+
+  // The period's own month bounds the current-year series everywhere: an
+  // archive re-backfilled months later carries data beyond its period (the
+  // March archive rewritten in June holds April+May values) and must not
+  // display it. Prior-year bars always show the full 12 months.
+  const curMonthIdx = (typeof timeline.current_month_index === "number")
+    ? timeline.current_month_index
+    : Math.max(0, cur.map(v => v > 0).lastIndexOf(true));
+
+  // Bars (current year filled, prior year outlined). Each rect carries a
+  // <title> for native hover tooltip with the exact monthly amount.
+  const tipMonth = (year, m, v) => `${MONTHS[m]} ${year}: ${fmtSvg(v)}`;
+  const bars = cur.map((v, i) => {
+    const x0 = groupX0(i);
+    const xCur = x0;
+    const xPri = x0 + barW + barGap;
+    const yCur = yFor(v);
+    const yPri = yFor(pri[i]);
+    const hCur = Math.max(0, PAD.top + innerH - yCur);
+    const hPri = Math.max(0, PAD.top + innerH - yPri);
+    const curRect = (i <= curMonthIdx)
+      ? `<rect class="bar-cur" x="${xCur}" y="${yCur}" width="${barW}" height="${hCur}"><title>${tipMonth(timeline.year_current, i, v)}</title></rect>`
+      : "";
+    return `
+      ${curRect}
+      <rect class="bar-pri" x="${xPri}" y="${yPri}" width="${barW}" height="${hPri}"><title>${tipMonth(timeline.year_prior, i, pri[i])}</title></rect>`;
+  }).join("");
+
+  // YTD cumulative lines — truncated at sensible boundaries:
+  //  • current-year line stops at the actual current month (no flat tail
+  //    through unfilled future months)
+  //  • prior-year line stops at the last point that fits in the chart area
+  //    (no flatline at the ceiling for back-loaded years like 2025)
+
+  // last index where ytd_prior[i] is still ≤ yMax (in chart range)
+  let priLastIdx = -1;
+  for (let i = 0; i < ytdP.length; i++) {
+    if (ytdP[i] <= yMax) priLastIdx = i;
+    else break;
+  }
+
+  const tipYtd = (year, m, v) => `YTD ${MONTHS[m]} ${year}: ${fmtSvg(v)}`;
+  const buildPath = (arr, lastIdx) => {
+    if (lastIdx < 0) return "";
+    return arr.slice(0, lastIdx + 1).map((v, i) =>
+      `${i === 0 ? "M" : "L"} ${xForMonth(i)} ${yFor(v)}`).join(" ");
+  };
+  const buildDots = (arr, lastIdx, year, cls) => {
+    if (lastIdx < 0) return "";
+    return arr.slice(0, lastIdx + 1).map((v, i) =>
+      `<circle class="ytd-dot ${cls}" cx="${xForMonth(i)}" cy="${yFor(v)}" r="3.5"><title>${tipYtd(year, i, v)}</title></circle>`
+    ).join("");
+  };
+  const ytdCurD = buildPath(ytdC, curMonthIdx);
+  const ytdPriD = buildPath(ytdP, priLastIdx);
+  const ytdCurDotsHTML = buildDots(ytdC, curMonthIdx, timeline.year_current, "");
+  const ytdPriDotsHTML = buildDots(ytdP, priLastIdx, timeline.year_prior,  "prior");
+
+  return `
+    <div class="cob-block">
+      <div class="cob-head">
+        <div class="cob-title">${label} mensuales · ${timeline.year_current} vs ${timeline.year_prior}</div>
+        <div class="cob-legend">
+          <span class="leg"><span class="sw-fill"></span>${timeline.year_current}</span>
+          <span class="leg"><span class="sw-stroke"></span>${timeline.year_prior}</span>
+          <span class="leg"><span class="sw-line"></span>YTD ${timeline.year_current}</span>
+          <span class="leg"><span class="sw-line prior"></span>YTD ${timeline.year_prior}</span>
+        </div>
+      </div>
+      <div class="cob-svg-wrap">
+        <svg class="cob-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">
+          <g class="grid">${gridLines}</g>
+          <g class="axis axis-y">${yLabels}</g>
+          <g class="axis axis-x">${xLabels}</g>
+          <g class="bars">${bars}</g>
+          <path class="ytd-pri" d="${ytdPriD}"/>
+          <path class="ytd-cur" d="${ytdCurD}"/>
+          <g class="ytd-dots">${ytdPriDotsHTML}${ytdCurDotsHTML}</g>
+        </svg>
+      </div>
+    </div>`;
+}
+
+// ── Punto de Equilibrio + Reserva (Mission 12) ───────────────────────────
+// Three stat cards. Color cues use the same pos/warn/neg vocabulary as the
+// rest of the dashboard so a glance tells you whether the studio is over,
+// near, or under target without reading the numbers.
+function puntoEquilibrioBlock(d) {
+  const real     = d.break_even_real    ?? 0;
+  const meta     = d.break_even_goal    ?? 0;
+  const reserveG = d.reserve_goal       ?? 0;
+  const reservP  = d.reserve_pct        ?? 0;   // fraction
+  const months   = d.months_covered     ?? 0;
+  const cash     = d.cash_total_dop     ?? 0;
+  const sample   = d.trailing_n_months  ?? 0;
+
+  // Card 1 — break-even real vs meta
+  const beDelta  = meta ? (real - meta) / meta * 100 : 0;
+  // Spending less than meta = green (under-budget on fixed costs).
+  const beTone   = real <= meta ? "pos" : (real <= meta * 1.10 ? "warn" : "neg");
+  const beDeltaTxt = (beDelta >= 0 ? "+" : "−") + Math.abs(beDelta).toFixed(1) + "% vs meta";
+
+  // Card 2 — reserva cobertura
+  const rTone = reservP >= 1.0 ? "pos" : (reservP >= 0.6 ? "warn" : "neg");
+  const reservPctTxt = (reservP * 100).toFixed(1) + "%";
+
+  // Card 3 — meses cubiertos
+  const mTone = months >= 2.0 ? "pos" : (months >= 1.0 ? "warn" : "neg");
+  const monthsTxt = months.toFixed(1) + " " + (Math.round(months) === 1 ? "mes" : "meses");
+
+  const sampleNote = sample < 3
+    ? `<br>Solo ${sample}/3 meses históricos disponibles — promedio aproximado.`
+    : "";
+
+  return `
+    <div class="pe-card">
+      <div class="pe-label">Punto de Equilibrio</div>
+      <div class="pe-big ${beTone}">${fmtExact(real)}</div>
+      <div class="pe-meta">
+        Real (3 meses) · meta <span class="strong">${fmtExact(meta)}</span><br>
+        ${beDeltaTxt}${sampleNote}
+      </div>
+    </div>
+    <div class="pe-card">
+      <div class="pe-label">Reserva de Efectivo</div>
+      <div class="pe-big ${rTone}">${reservPctTxt}</div>
+      <div class="pe-meta">
+        <span class="strong">${fmtExact(cash)}</span> de meta <span class="strong">${fmtExact(reserveG)}</span><br>
+        Meta: 2× punto de equilibrio mensual.
+      </div>
+    </div>
+    <div class="pe-card">
+      <div class="pe-label">Cobertura</div>
+      <div class="pe-big ${mTone}">${monthsTxt}</div>
+      <div class="pe-meta">
+        Meses de gastos fijos que cubre el efectivo actual al ritmo promedio.
+      </div>
+    </div>`;
+}
+
+// ── Flujo Proyectado (Mission 13) ────────────────────────────────────────
+// Horizontal waterfall: cash + por_facturar + cxc − cxp − nómina − gastos.
+// Each component is a small cell, separated by ± operators; the result
+// cell on the right is bordered in accent color (or red for negative).
+function flujoProyectadoBlock(d) {
+  if (d.flujo_proyectado === undefined) return "";
+  const cells = [
+    { label: "Efectivo",       val: d.cash_total_dop ?? 0,  op: null },
+    { label: "+ Por facturar", val: d.por_facturar    ?? 0,  op: "+",  cls: "add" },
+    { label: "+ CxC",          val: d.cxc_total       ?? 0,  op: "+",  cls: "add" },
+    { label: "− CxP",          val: -(d.cxp_total     ?? 0), op: "−",  cls: "sub" },
+    { label: "− Nómina próx.", val: -(d.next_nomina   ?? 0), op: "−",  cls: "sub" },
+    { label: "− Gastos próx.", val: -(d.next_gastos   ?? 0), op: "−",  cls: "sub" },
+  ];
+  const flujo = d.flujo_proyectado;
+  const resultCls = flujo >= 0 ? "" : "neg";
+
+  const cellsHTML = cells.map((c, i) => `
+    ${c.op ? `<div class="fp-op">${c.op}</div>` : ""}
+    <div class="fp-cell ${c.cls || ''}">
+      <div class="fp-cell-label">${c.label}</div>
+      <div class="fp-cell-val">${fmtExact(c.val)}</div>
+    </div>
+  `).join("");
+
+  // M13 — Real-vs-Plan comparison block. Shows
+  // the trailing 3-month run-rate (what `next_nomina` / `next_gastos`
+  // are computed from) alongside the plan's fixed numbers, plus the
+  // resulting break-even and projected cash flow under each scenario.
+  // Hidden when the plan numbers haven't been emitted (older archives).
+  const nominaReal = d.next_nomina ?? 0;
+  const gastosReal = d.next_gastos ?? 0;
+  const nominaPlan = d.nomina_plan_goal ?? 0;
+  const gastosPlan = d.gastos_plan_goal ?? 0;
+  const flujoPlan  = d.flujo_proyectado_plan;
+
+  // For the expense rows (nómina, gastos, break-even) the desirable
+  // direction is "real < plan" (under budget) → green. For the Flujo
+  // Proyectado row the desirable direction is "real > plan" (more
+  // projected cash) → green. `higherIsBetter` flips the polarity.
+  const deltaCell = (real, plan, higherIsBetter = false) => {
+    const delta = real - plan;
+    const good  = higherIsBetter ? delta > 0 : delta < 0;
+    const bad   = higherIsBetter ? delta < 0 : delta > 0;
+    const cls   = good ? "pos" : bad ? "neg" : "";
+    const sign  = delta > 0 ? "+" : "";
+    return `<span class="${cls}">${sign}${fmtExact(delta)}</span>`;
+  };
+
+  let compareHTML = "";
+  if (nominaPlan > 0 || gastosPlan > 0) {
+    const beReal = nominaReal + gastosReal;
+    const bePlan = nominaPlan + gastosPlan;
+    const flujoPlanVal = (flujoPlan !== undefined) ? flujoPlan : flujo;
+    const tooltipText =
+      "Real = promedio simple de los últimos 3 meses cerrados (salaries_month y other_expenses_month). " +
+      "Plan = números fijos definidos en el plan financiero para análisis de punto de equilibrio. " +
+      "Δ positivo = el run-rate supera el plan.";
+    compareHTML = `
+      <div class="fp-compare">
+        <div class="fp-compare-title">
+          Real vs Plan
+          <span class="fp-info" title="${tooltipText}">i</span>
+        </div>
+        <div class="fp-compare-grid">
+          <div class="fp-compare-row header">
+            <div></div>
+            <div class="val">Real (3m avg)</div>
+            <div class="val">Plan</div>
+            <div class="val">Δ</div>
+          </div>
+          <div class="fp-compare-row">
+            <div class="lbl">Nómina próx.</div>
+            <div class="val">${fmtExact(nominaReal)}</div>
+            <div class="val">${fmtExact(nominaPlan)}</div>
+            <div class="val">${deltaCell(nominaReal, nominaPlan)}</div>
+          </div>
+          <div class="fp-compare-row">
+            <div class="lbl">Gastos próx.</div>
+            <div class="val">${fmtExact(gastosReal)}</div>
+            <div class="val">${fmtExact(gastosPlan)}</div>
+            <div class="val">${deltaCell(gastosReal, gastosPlan)}</div>
+          </div>
+          <div class="fp-compare-row sum">
+            <div class="lbl">Punto de equilibrio</div>
+            <div class="val">${fmtExact(beReal)}</div>
+            <div class="val">${fmtExact(bePlan)}</div>
+            <div class="val">${deltaCell(beReal, bePlan)}</div>
+          </div>
+          <div class="fp-compare-row sum">
+            <div class="lbl">Flujo proyectado</div>
+            <div class="val">${fmtExact(flujo)}</div>
+            <div class="val">${fmtExact(flujoPlanVal)}</div>
+            <div class="val">${deltaCell(flujo, flujoPlanVal, /*higherIsBetter*/ true)}</div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  return `
+    <div class="fp-block">
+      <h3>Flujo Proyectado · fin de mes</h3>
+      <div class="fp-flow">
+        ${cellsHTML}
+        <div class="fp-op">=</div>
+        <div class="fp-cell result ${resultCls}">
+          <div class="fp-cell-label">Flujo proyectado</div>
+          <div class="fp-cell-val">${fmtExact(flujo)}</div>
+        </div>
+      </div>
+      <div class="fp-note">
+        Estimación del efectivo disponible al final del mes si se cobra todo lo facturable y se pagan nómina y gastos al promedio de los últimos 3 meses. <em>Por facturar</em> = trabajo en curso (cotizaciones marcadas Aceptadas o con avance ya facturado), restando lo ya facturado.
+      </div>
+      ${compareHTML}
+    </div>`;
+}
+
+// ── Comparative Card HTML builder (Mission 08 — MoM / YoY / YTD) ─────────
+// Shows current vs prior period delta as a big %, plus both amounts.
+// `comparator` is "MoM" | "YoY" | "YTD", `metric` is "Ingresos" | "Cobros".
+function comparativesCard(comparator, metric, current, prior, priorLabel) {
+  const hasPrior = prior > 0;
+  const diffPct  = hasPrior ? (current - prior) / prior * 100 : 0;
+  const tone     = !hasPrior ? "neutral" : diffPct >= 0 ? "positive" : "negative";
+  const sign     = !hasPrior ? "" : diffPct >= 0 ? "+" : "";
+  const deltaTxt = hasPrior ? `${sign}${diffPct.toFixed(1)}%` : "—";
+
+  return `
+    <div class="cmp-card">
+      <div class="cmp-label">${comparator} · ${metric}</div>
+      <div class="cmp-delta ${tone}">${deltaTxt}</div>
+      <div class="cmp-split">
+        <div class="cmp-col">
+          <div class="col-label">Este período</div>
+          <div class="col-amt">${fmtExact(current)}</div>
+        </div>
+        <div class="cmp-col">
+          <div class="col-label">${priorLabel}</div>
+          <div class="col-amt prior">${fmtExact(prior)}</div>
+        </div>
+      </div>
+    </div>`;
+}
+
+// ── Projection Card HTML builder ──────────────────────────────────────────
+function projCard(cfg, ytdIncome, monthsElapsed) {
+  const monthsRemaining  = 12 - monthsElapsed;
+  const projectedAnnual  = monthsElapsed > 0 ? (ytdIncome / monthsElapsed) * 12 : 0;
+  const diff             = projectedAnnual - cfg.target;
+  const diffPct          = cfg.target ? diff / cfg.target * 100 : 0;
+  const monthlyNeeded    = monthsRemaining > 0 ? (cfg.target - ytdIncome) / monthsRemaining : 0;
+  const isPositive       = diff >= 0;
+  const isWarn           = !isPositive && diffPct >= -5;
+  const colorVar         = isPositive ? "green" : isWarn ? "orange" : "red";
+  const pctBg            = `var(--${colorVar}-dim)`;
+  const pctColor         = `var(--${colorVar})`;
+
+  return `
+    <div class="proj-card" data-scenario="${cfg.scenario}">
+      <div class="scenario-label">${cfg.label}</div>
+      <div class="proj-target">${fmtM(monthlyNeeded)}</div>
+      <div class="proj-target-label">Target Mensual Requerido</div>
+      <div class="proj-divider"></div>
+      <div class="proj-row">
+        <span class="plabel">Proyección Actual</span>
+        <span class="pval">${fmtM(projectedAnnual)}</span>
+      </div>
+      <div class="proj-row">
+        <span class="plabel">Escenario Meta</span>
+        <span class="pval">${fmtM(cfg.target)}</span>
+      </div>
+      <div class="proj-row">
+        <span class="plabel">Diferencia</span>
+        <span class="pval" style="color:${pctColor};">${fmtM(diff)}</span>
+      </div>
+      <div class="proj-row">
+        <span class="plabel">Meses Restantes</span>
+        <span class="pval">${monthsRemaining}</span>
+      </div>
+      <div class="proj-pct" style="background:${pctBg};">
+        <span class="pp-label">Diferencia %</span>
+        <span class="pp-val" style="color:${pctColor};">${fmtPct(diffPct)}</span>
+      </div>
+    </div>`;
+}
+
+// ── Animate bars & ratio segs ─────────────────────────────────────────────
+function animateBars() {
+  setTimeout(() => {
+    document.querySelectorAll("[data-target]").forEach(el => {
+      el.style.width = el.dataset.target;
+    });
+  }, 300);
+}
+
+// ── Render ────────────────────────────────────────────────────────────────
+function render(d) {
+  // Header
+  const dt = new Date(d.period_end + "T00:00:00Z");
+  document.getElementById("period-label").textContent =
+    MONTHS_FULL[dt.getUTCMonth()] + " " + dt.getUTCFullYear();
+
+  // ── Data-quality pill: qb_sync embeds its sanity-check violations in
+  // data_quality.warnings. Surface them next to the sync pill so a bad
+  // number is visible the same day, not at the monthly review. Older
+  // archives lack the field — pill simply hides.
+  const dq = d.data_quality;
+  const dqPill = document.getElementById("data-quality-pill");
+  if (dqPill) {
+    const warns = (dq && Array.isArray(dq.warnings)) ? dq.warnings : [];
+    dqPill.style.display = warns.length ? "" : "none";
+    if (warns.length) {
+      document.getElementById("data-quality-text").textContent =
+        "DATOS: " + warns.length + " AVISO" + (warns.length > 1 ? "S" : "");
+      dqPill.title = warns.join("\n");
+    }
+  }
+
+  // ── KPI section: only render when operational fields exist (post-QBO-cutoff)
+  const kpiAvailable = d.estimate_count !== undefined;
+  document.getElementById("kpi-section-title").style.display = kpiAvailable ? "" : "none";
+  document.getElementById("kpi-row-1").style.display = kpiAvailable ? "" : "none";
+  document.getElementById("kpi-row-2").style.display = kpiAvailable ? "" : "none";
+  document.getElementById("kpi-row-3").style.display = kpiAvailable ? "" : "none";
+  document.getElementById("kpi-historical-notice").style.display = kpiAvailable ? "none" : "";
+  if (!kpiAvailable) {
+    document.getElementById("kpi-row-1").innerHTML = "";
+    document.getElementById("kpi-row-2").innerHTML = "";
+    document.getElementById("kpi-row-3").innerHTML = "";
+  } else {
+
+  // ── KPI Row 1: Estimates (KPI 01, 02, 03)
+  document.getElementById("kpi-row-1").innerHTML =
+    kpiCard(1, "Cantidad de<br>Cotizaciones / Mes", "Realizadas",
+      d.estimate_count, d.estimate_count_goal, fmtCount,
+      "Real vs Meta", pctOfGoal(d.estimate_count, d.estimate_count_goal)) +
+
+    kpiCard(2, "Monto Promedio<br>por Cotización", "Promedio Real",
+      d.estimate_avg_amt, d.estimate_avg_goal, fmtM,
+      "Cumplimiento", pctOfGoal(d.estimate_avg_amt, d.estimate_avg_goal)) +
+
+    kpiCard(3, "Monto Cotizado<br>del Mes", "Total Cotizado",
+      d.estimate_total_amt, d.estimate_total_goal || d.estimate_count_goal * d.estimate_avg_goal, fmtM,
+      "Cumplimiento", pctOfGoal(d.estimate_total_amt, d.estimate_total_goal || d.estimate_count_goal * d.estimate_avg_goal));
+
+  // ── KPI Row 2: Invoices (KPI 04, 05, 06, 07)
+  document.getElementById("kpi-row-2").innerHTML =
+    kpiCard(4, "Cantidad de<br>Facturas / Mes", "Emitidas",
+      d.invoice_count, d.invoice_count_goal, fmtCount,
+      "Cumplimiento", pctOfGoal(d.invoice_count, d.invoice_count_goal)) +
+
+    kpiCard(5, "Facturación<br>del Mes", "Facturado Real",
+      d.invoice_total_amt, d.invoice_total_goal, fmtM,
+      "Cumplimiento", pctOfGoal(d.invoice_total_amt, d.invoice_total_goal)) +
+
+    kpiCard(6, "Monto Promedio<br>por Factura", "Promedio Real",
+      d.invoice_avg_amt, d.invoice_avg_goal, fmtM,
+      "Cumplimiento", pctOfGoal(d.invoice_avg_amt, d.invoice_avg_goal)) +
+
+    kpiCard(7, "Monto Cobrado<br>en el Mes", "Cobrado Real",
+      d.collected_amt, d.collected_goal, fmtM,
+      "Cobrado %", pctOfGoal(d.collected_amt, d.collected_goal));
+
+  // ── KPI Row 3: Ratios (KPI 08, 09)
+  document.getElementById("kpi-row-3").innerHTML =
+    ratioCard(8,
+      "Ratio Cantidad — Facturas vs. Cotizaciones",
+      d.inv_est_ratio, d.inv_est_ratio_goal,
+      `Solo ${d.invoice_count} de ${d.estimate_count} cotizaciones se convirtieron en facturas`) +
+
+    ratioCard(9,
+      "Ratio Monto — Facturado vs. Cotizado",
+      d.amt_ratio, d.amt_ratio_goal,
+      `${fmtM(d.invoice_total_amt)} facturado de ${fmtM(d.estimate_total_amt)} cotizado en el mes`);
+  } // end if (kpiAvailable)
+
+  // ── P&L
+  document.getElementById("pnl-section").innerHTML = `
+    <div class="section-title">02 — Resumen P&amp;L · ${MONTHS[dt.getUTCMonth()]} ${dt.getUTCFullYear()}</div>
+    <div class="pnl-grid" data-kpi="PNL">
+      ${plBlock("Resultado del Mes",
+        d.income_month, d.cogs_month, d.gross_profit_month,
+        d.salaries_month, d.other_expenses_month, d.total_expenses_month, d.net_income_month, d)}
+      ${plBlock("Acumulado Año " + dt.getUTCFullYear(),
+        d.income_ytd, d.cogs_ytd, d.gross_profit_ytd,
+        d.salaries_ytd, d.other_expenses_ytd, d.total_expenses_ytd, d.net_income_ytd, d)}
+    </div>`;
+
+  // ── Posición de Efectivo (Mission 09)
+  const efectivoAvailable = Array.isArray(d.cash_accounts) && d.cash_accounts.length > 0;
+  document.getElementById("eft-section").innerHTML = efectivoAvailable ? `
+    <div class="section-title">03 — Posición de Efectivo</div>
+    ${efectivoBlock(d)}` : "";
+
+  // ── Cuentas pendientes (Missions 10 + 11)
+  const cuentasAvailable = (d.cxc_total !== undefined) || (d.cxp_total !== undefined);
+  document.getElementById("cta-section").innerHTML = cuentasAvailable ? `
+    <div class="section-title">04 — Cuentas pendientes · CxC &amp; CxP</div>
+    <div class="cta-grid" data-kpi="CTA">
+      ${cuentasBlock("Cuentas por Cobrar",
+        d.cxc_total ?? 0, d.cxc_count ?? 0, d.cxc_aging, d.cxc_items,
+        d.cxc_as_of, "Cliente",
+        { singular: "factura", plural: "facturas" })}
+      ${cuentasBlock("Cuentas por Pagar",
+        d.cxp_total ?? 0, d.cxp_count ?? 0, d.cxp_aging, d.cxp_items,
+        d.cxp_as_of, "Proveedor",
+        { singular: "factura", plural: "facturas" })}
+    </div>` : "";
+
+  // ── Punto de Equilibrio + Reserva (Mission 12)
+  const peAvailable = (d.break_even_real !== undefined) && (d.cash_total_dop !== undefined);
+  document.getElementById("pe-section").innerHTML = peAvailable ? `
+    <div class="section-title">05 — Punto de Equilibrio · Reserva</div>
+    <div class="pe-grid" data-kpi="PE">
+      ${puntoEquilibrioBlock(d)}
+    </div>` : "";
+
+  // ── Flujo Proyectado (Mission 13)
+  const fpAvailable = d.flujo_proyectado !== undefined;
+  document.getElementById("fp-section").innerHTML = fpAvailable ? `
+    <div class="section-title">06 — Flujo Proyectado</div>
+    ${flujoProyectadoBlock(d)}` : "";
+
+  // ── Comparatives (MoM / YoY / YTD)
+  const yr   = dt.getUTCFullYear();
+  const mIdx = dt.getUTCMonth();
+  const momIdx = (mIdx + 11) % 12;
+  const momYr  = mIdx === 0 ? yr - 1 : yr;
+  const momLbl = `${MONTHS[momIdx]} ${momYr}`;
+  const yoyLbl = `${MONTHS[mIdx]} ${yr - 1}`;
+  const ytdLbl = `Acumulado ${yr - 1}`;
+
+  const cmpAvailable =
+    d.income_prev_month            !== undefined ||
+    d.income_prev_year_same_month  !== undefined ||
+    d.income_prev_ytd              !== undefined;
+
+  document.getElementById("cmp-section").innerHTML = cmpAvailable ? `
+    <div class="section-title">07 — Comparativas · Ingresos &amp; Cobros</div>
+    <div class="cmp-grid" data-kpi="CMP-INC">
+      ${comparativesCard("MoM", "Ingresos", d.income_month, d.income_prev_month            ?? 0, momLbl)}
+      ${comparativesCard("YoY", "Ingresos", d.income_month, d.income_prev_year_same_month  ?? 0, yoyLbl)}
+      ${comparativesCard("YTD", "Ingresos", d.income_ytd,   d.income_prev_ytd              ?? 0, ytdLbl)}
+    </div>
+    <div class="cmp-grid" data-kpi="CMP-COL" style="margin-top:2px;">
+      ${comparativesCard("MoM", "Cobros",   d.collected_amt,              d.collected_prev_month            ?? 0, momLbl)}
+      ${comparativesCard("YoY", "Cobros",   d.collected_amt,              d.collected_prev_year_same_month  ?? 0, yoyLbl)}
+      ${comparativesCard("YTD", "Cobros",   d.collected_ytd ?? d.collected_amt, d.collected_prev_ytd         ?? 0, ytdLbl)}
+    </div>` : "";
+
+  // ── Ingresos monthly chart (year vs prior, month by month)
+  document.getElementById("ing-section").innerHTML = d.ingresos_timeline ? `
+    <div class="section-title">08 — Ingresos mensuales · ${d.ingresos_timeline.year_current} vs ${d.ingresos_timeline.year_prior}</div>
+    ${cobrosChart(d.ingresos_timeline, "Ingresos")}` : "";
+
+  // ── Cobros monthly chart (Mission 15)
+  document.getElementById("cob-section").innerHTML = d.cobros_timeline ? `
+    <div class="section-title">09 — Cobros mensuales · ${d.cobros_timeline.year_current} vs ${d.cobros_timeline.year_prior}</div>
+    ${cobrosChart(d.cobros_timeline)}` : "";
+
+  // ── Projections
+  const monthsElapsed = dt.getUTCMonth() + 1;
+  document.getElementById("proj-section").innerHTML = `
+    <div class="section-title">10 — Proyección Anual ${dt.getUTCFullYear()} · 3 Escenarios</div>
+    <div class="proj-grid" data-kpi="PROJ">
+      ${PROJ_TARGETS.map(cfg => projCard(cfg, d.income_ytd, monthsElapsed)).join("")}
+    </div>`;
+
+  // ── Footer
+  const ts = new Date(d.generated_at);
+  // Append build info if qb_sync emitted it (Sprint 3 — quick way to confirm
+  // which version of the code wrote the current data.json).
+  const buildLine = d.build_commit ? ` · v ${d.build_commit}` : "";
+  document.getElementById("last-updated").textContent =
+    `Actualizado · ${ts.toLocaleDateString("es-DO", {month:"long", day:"numeric", year:"numeric"})} · PULSO · Demo con datos ficticios${buildLine}`;
+
+  animateBars();
+}
+
+// ── Skeleton loader ───────────────────────────────────────────────────────
+function showSkeleton() {
+  const skCard = `<div class="kpi-card neutral" style="min-height:200px;">
+    <div class="shimmer" style="width:30%;height:10px;margin-bottom:20px;"></div>
+    <div class="shimmer" style="width:60%;height:52px;margin-bottom:8px;"></div>
+    <div class="shimmer" style="width:40%;height:8px;margin-bottom:20px;"></div>
+    <div class="shimmer" style="width:100%;height:3px;margin-bottom:20px;"></div>
+    <div class="shimmer" style="width:80%;height:10px;"></div>
+  </div>`;
+  document.getElementById("kpi-row-1").innerHTML = skCard + skCard + skCard;
+  document.getElementById("kpi-row-2").innerHTML = skCard + skCard + skCard + skCard;
+  document.getElementById("kpi-row-3").innerHTML = skCard + skCard;
+}
+
+function showError(msg) {
+  document.getElementById("period-label").textContent = "ERROR";
+  document.getElementById("last-updated").textContent =
+    "Error cargando datos: " + msg;
+  ["kpi-row-1","kpi-row-2","kpi-row-3"].forEach(id => {
+    document.getElementById(id).innerHTML =
+      `<div class="kpi-card neutral" style="padding:20px;color:var(--red);font-family:'DM Mono',monospace;font-size:11px;">${msg}</div>`;
+  });
+}
+
+// ── Period pickers (Year + Month) ─────────────────────────────────────────
+let _availableByYear = {};   // { 2017: [1,2,3,...], 2026: [1,2,3,4] }
+
+function indexAvailable(periods) {
+  _availableByYear = {};
+  periods.forEach(p => {
+    const [y, m] = p.split("-").map(Number);
+    if (!_availableByYear[y]) _availableByYear[y] = [];
+    _availableByYear[y].push(m);
+  });
+}
+
+function populateYearPicker(selectedYear) {
+  const sel  = document.getElementById("year-selector");
+  const yrs  = Object.keys(_availableByYear).map(Number).sort((a,b) => b-a);  // newest first
+  sel.innerHTML = "";
+  yrs.forEach(y => {
+    const opt = document.createElement("option");
+    opt.value = String(y);
+    opt.textContent = String(y);
+    if (y === selectedYear) opt.selected = true;
+    sel.appendChild(opt);
+  });
+}
+
+function populateMonthPicker(year, selectedMonth) {
+  const sel  = document.getElementById("month-selector");
+  const have = new Set(_availableByYear[year] || []);
+  sel.innerHTML = "";
+  for (let m = 1; m <= 12; m++) {
+    const opt = document.createElement("option");
+    opt.value = String(m).padStart(2, "0");
+    opt.textContent = MONTHS_FULL[m - 1];
+    opt.disabled = !have.has(m);
+    if (m === selectedMonth) opt.selected = true;
+    sel.appendChild(opt);
+  }
+}
+
+function populatePeriodPickers(periods, selectedPeriod) {
+  indexAvailable(periods);
+  const [y, m] = selectedPeriod.split("-").map(Number);
+  populateYearPicker(y);
+  populateMonthPicker(y, m);
+}
+
+function currentPickerPeriod() {
+  const y = document.getElementById("year-selector").value;
+  const m = document.getElementById("month-selector").value;
+  return `${y}-${m}`;
+}
+
+// ── QBO sync indicator ────────────────────────────────────────────────────
+// Cron runs every 6h. Fresh < 7h → ok, 7–13h → stale, > 13h → fail.
+function updateSyncIndicator(generatedAtIso) {
+  const el   = document.getElementById("sync-indicator");
+  const text = document.getElementById("sync-text");
+  const ts   = new Date(generatedAtIso);
+  if (isNaN(ts.getTime())) { setSyncFail("Timestamp inválido"); return; }
+  const ageMs = Date.now() - ts.getTime();
+  const ageH  = ageMs / 3600000;
+  let state, label;
+  if      (ageH < 7)  { state = "ok";    label = "QBO SYNC OK"; }
+  else if (ageH < 13) { state = "stale"; label = "QBO STALE"; }
+  else                { state = "fail";  label = "QBO SYNC FAIL"; }
+  el.className = "sync-pill " + state;
+  text.textContent = label;
+  const hours = Math.floor(ageH);
+  const mins  = Math.floor((ageMs % 3600000) / 60000);
+  const rel   = hours > 0 ? `${hours}h ${mins}m` : `${mins}m`;
+  el.title = `Última sincronización QBO: ${ts.toLocaleString("es-DO")} (hace ${rel})`;
+}
+
+function setSyncFail(msg) {
+  const el   = document.getElementById("sync-indicator");
+  const text = document.getElementById("sync-text");
+  el.className = "sync-pill fail";
+  text.textContent = "QBO SYNC FAIL";
+  el.title = "Error cargando data.json: " + msg;
+}
+
+// ── Manual sync (M21) ────────────────────────────────────────────────────
+// Click handler on the pill + auto-fire on initial load when data is stale
+// (>30 min). Uses a flag so refreshing the page mid-sync doesn't double-fire.
+let _syncInFlight = false;
+// Which period the user is currently looking at: null = live month, else
+// "YYYY-MM". A background sync must never clobber a selected archive month
+// with the live view (a user reviewing an archived month was getting
+// silently flipped to the live month ~40s after page load).
+let _viewedPeriod = null;
+const STALE_AUTO_SYNC_THRESHOLD_MS = 30 * 60 * 1000; // 30 minutes
+
+async function triggerManualSync() {
+  // Demo: no hay backend — simula la animación de sincronización y
+  // vuelve a renderizar la data local con timestamp fresco.
+  if (_syncInFlight) return;
+  _syncInFlight = true;
+  const el   = document.getElementById("sync-indicator");
+  const text = document.getElementById("sync-text");
+  el.disabled = true;
+  el.className = "sync-pill syncing";
+  text.textContent = "SINCRONIZANDO…";
+  el.title = "Sincronizando con QuickBooks…";
+  setTimeout(async () => {
+    const d = await fetchPeriodData(null);
+    if (_viewedPeriod === null) render(d);
+    updateSyncIndicator(d.generated_at);
+    _syncInFlight = false;
+    el.disabled = false;
+  }, 1400);
+}
+
+function maybeAutoSync(generatedAtIso) {
+  // Fire a sync automatically if the cached data.json is older than the
+  // freshness threshold. Skips when we've already triggered one in this
+  // page-load (the global guard takes care of click+auto racing).
+  const ts = new Date(generatedAtIso);
+  if (isNaN(ts.getTime())) return;
+  if (Date.now() - ts.getTime() > STALE_AUTO_SYNC_THRESHOLD_MS) {
+    triggerManualSync();
+  }
+}
+
+// ── DEMO DATA (Pulso) ─────────────────────────────────────────────────────
+// Todos los números, clientes, proveedores y cuentas son 100% ficticios,
+// generados determinísticamente. No hay conexión a QuickBooks ni a ningún
+// backend — este archivo es autocontenido.
+const DEMO_INC = {
+  2024: [2850000, 2600000, 3050000, 3200000, 3400000, 3100000, 3500000, 3300000, 3600000, 3750000, 4000000, 4500000],
+  2025: [3420000, 3150000, 3680000, 3900000, 4050000, 3750000, 4200000, 3950000, 4350000, 4500000, 4850000, 5400000],
+  2026: [4150000, 4400000, 4680000, 4950000, 5100000, 5350000, 5620000],
+};
+const DEMO_CURRENT_PERIOD = "2026-07";
+const DEMO_PERIODS = [];
+for (let m = 1; m <= 12; m++) DEMO_PERIODS.push("2025-" + String(m).padStart(2, "0"));
+for (let m = 1; m <= 7;  m++) DEMO_PERIODS.push("2026-" + String(m).padStart(2, "0"));
+
+const DEMO_CLIENTES = ["Grupo Altamar SRL", "Caribe Azul Distribuidora", "Costa Serena Resort", "Agencia Vértice", "Ferretería El Faro", "Laboratorios Duarte", "Editorial Manglar", "Constructora Ámbar", "Café Loma Verde", "Óptica Meridiano", "Colegio Los Robles"];
+const DEMO_PROVEEDORES = ["Imprenta Rivas", "Suministros Oficentro", "Seguros Horizonte", "Espacio 21 Alquileres", "Tecno Import SRL", "Mensajería Rápido RD", "Estudio Contable Peña"];
+
+function demoInc(y, m) { const a = DEMO_INC[y]; return (a && a[m - 1] !== undefined) ? a[m - 1] : 0; }
+function demoCob(y, m) { return Math.round(demoInc(y, m) * (0.88 + 0.06 * ((y + m) % 3))); }
+function demoSum(fn, y, upToM) { let s = 0; for (let m = 1; m <= upToM; m++) s += fn(y, m); return s; }
+function demoSalaries(y, m) { const base = { 2024: 1450000, 2025: 1600000, 2026: 1780000 }[y] || 1600000; return Math.round(base * (0.97 + 0.02 * (m % 3))); }
+function demoOther(y, m)    { const base = { 2024: 720000,  2025: 800000,  2026: 900000  }[y] || 800000;  return Math.round(base * (0.95 + 0.04 * ((m + 1) % 3))); }
+function demoCogs(y, m) { return Math.round(demoInc(y, m) * (0.20 + 0.02 * ((m + y) % 3))); }
+function demoPrevYM(y, m, k) { const idx = y * 12 + (m - 1) - k; return [Math.floor(idx / 12), (idx % 12) + 1]; }
+function demoTrailingAvg(fn, y, m) {
+  let s = 0, n = 0;
+  for (let k = 1; k <= 3; k++) { const [py, pm] = demoPrevYM(y, m, k); const v = fn(py, pm); if (v) { s += v; n++; } }
+  return n ? Math.round(s / n) : fn(y, m);
+}
+function demoTimeline(y, m, fn) {
+  const cur = [], pri = [], ytdC = [], ytdP = [];
+  let sc = 0, sp = 0;
+  for (let i = 1; i <= 12; i++) {
+    const c = fn(y, i), p = fn(y - 1, i);
+    cur.push(c); pri.push(p); sc += c; sp += p; ytdC.push(sc); ytdP.push(sp);
+  }
+  return { year_current: y, year_prior: y - 1, monthly_current: cur, monthly_prior: pri, ytd_current: ytdC, ytd_prior: ytdP, current_month_index: m - 1 };
+}
+function demoItems(names, total, docPrefix, y, m, count, daysPool) {
+  const shares = [0.18, 0.15, 0.13, 0.11, 0.10, 0.09, 0.08, 0.06, 0.05, 0.05];
+  const items = [];
+  let remaining = total;
+  for (let i = 0; i < count; i++) {
+    const bal = (i === count - 1) ? remaining : Math.round(total * shares[i]);
+    remaining -= bal;
+    const days = daysPool[(i * 3 + m) % daysPool.length];
+    const due = new Date(Date.UTC(y, m - 1, 28) - days * 86400000).toISOString().slice(0, 10);
+    items.push({ party: names[(i + m) % names.length], doc: docPrefix + "-" + y + "-" + String(100 + i + m), due_date: due, days_overdue: days, balance: bal });
+  }
+  items.sort((a, b) => b.days_overdue - a.days_overdue);
+  return items;
+}
+function demoAging(items) {
+  const ag = { al_dia: { count: 0, balance: 0 }, "1_30": { count: 0, balance: 0 }, "31_60": { count: 0, balance: 0 }, "61_90": { count: 0, balance: 0 }, "mas_90": { count: 0, balance: 0 } };
+  items.forEach(it => { const b = bucketOfDays(it.days_overdue || 0); ag[b].count++; ag[b].balance += it.balance; });
+  return ag;
+}
+
+function buildPeriodData(period) {
+  const [y, m] = period.split("-").map(Number);
+  const inc = demoInc(y, m), cob = demoCob(y, m);
+  const cogs = demoCogs(y, m), sal = demoSalaries(y, m), oth = demoOther(y, m);
+  const gross = inc - cogs, totalExp = sal + oth, net = gross - totalExp;
+  const incYtd = demoSum(demoInc, y, m), cobYtd = demoSum(demoCob, y, m);
+  const cogsYtd = demoSum(demoCogs, y, m), salYtd = demoSum(demoSalaries, y, m), othYtd = demoSum(demoOther, y, m);
+  const grossYtd = incYtd - cogsYtd, totalExpYtd = salYtd + othYtd, netYtd = grossYtd - totalExpYtd;
+
+  const estGoalCount = y >= 2026 ? 12 : 11;
+  const estGoalAvg   = y >= 2026 ? 500000 : 430000;
+  const invGoalCount = y >= 2026 ? 8 : 7;
+  const invGoalTotal = y >= 2026 ? 4500000 : 3600000;
+  const estCount = estGoalCount + 1 + (m % 3);
+  const invCount = invGoalCount - 1 + (m % 3);
+  const estTotal = Math.round(inc * 1.55);
+
+  const monthsSince = (y - 2025) * 12 + m;
+  const fx = +(59.5 + monthsSince * 0.12).toFixed(2);
+  const cash = 8000000 + monthsSince * 280000 + ((m * 37) % 90) * 1000;
+  const acctCorriente = Math.round(cash * 0.52);
+  const acctAhorro    = Math.round(cash * 0.24);
+  const acctUsdDop    = cash - acctCorriente - acctAhorro;
+  const usdNative     = Math.round(acctUsdDop / fx);
+
+  const cxcTotal = Math.round(inc * 0.85);
+  const cxcItems = demoItems(DEMO_CLIENTES, cxcTotal, "FAC", y, m, 8 + (m % 3), [0, 0, 12, 0, 25, 4, 0, 38, 9, 0]);
+  const cxpTotal = Math.round(inc * 0.24);
+  const cxpItems = demoItems(DEMO_PROVEEDORES, cxpTotal, "BILL", y, m, 5 + (m % 2), [0, 0, 6, 0, 14, 0]);
+
+  const nominaNext = demoTrailingAvg(demoSalaries, y, m);
+  const gastosNext = demoTrailingAvg(demoOther, y, m);
+  const beReal = nominaNext + gastosNext;
+  const beGoal = y >= 2026 ? 2900000 : 2600000;
+  const reserveGoal = beReal * 2;
+  const porFacturar = Math.round(inc * 0.6);
+  const flujo = cash + porFacturar + cxcTotal - cxpTotal - nominaNext - gastosNext;
+  const nominaPlan = y >= 2026 ? 1850000 : 1650000;
+  const gastosPlan = y >= 2026 ? 1000000 : 900000;
+  const flujoPlan = cash + porFacturar + cxcTotal - cxpTotal - nominaPlan - gastosPlan;
+
+  const periodEnd = new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
+  const [pmY, pmM] = demoPrevYM(y, m, 1);
+  const asOf = period === DEMO_CURRENT_PERIOD ? new Date().toISOString().slice(0, 10) : periodEnd;
+
+  return {
+    period: period, period_end: periodEnd,
+    generated_at: new Date(Date.now() - 12 * 60 * 1000).toISOString(),
+
+    estimate_count: estCount, estimate_count_goal: estGoalCount,
+    estimate_avg_amt: Math.round(estTotal / estCount), estimate_avg_goal: estGoalAvg,
+    estimate_total_amt: estTotal, estimate_total_goal: estGoalCount * estGoalAvg,
+    invoice_count: invCount, invoice_count_goal: invGoalCount,
+    invoice_total_amt: inc, invoice_total_goal: invGoalTotal,
+    invoice_avg_amt: invCount ? Math.round(inc / invCount) : 0, invoice_avg_goal: Math.round(invGoalTotal / invGoalCount),
+    collected_amt: cob, collected_goal: invGoalTotal,
+    collected_ytd: cobYtd,
+    inv_est_ratio: invCount / estCount, inv_est_ratio_goal: 0.5,
+    amt_ratio: estTotal ? inc / estTotal : 0, amt_ratio_goal: 0.5,
+
+    income_month: inc, cogs_month: cogs, gross_profit_month: gross,
+    salaries_month: sal, other_expenses_month: oth,
+    total_expenses_month: totalExp, net_income_month: net,
+    income_ytd: incYtd, cogs_ytd: cogsYtd, gross_profit_ytd: grossYtd,
+    salaries_ytd: salYtd, other_expenses_ytd: othYtd,
+    total_expenses_ytd: totalExpYtd, net_income_ytd: netYtd,
+    cogs_pct_goal: 0.25, salaries_pct_goal: 0.55, other_expenses_pct_goal: 0.25, net_income_pct_goal: 0.20,
+
+    income_prev_month: demoInc(pmY, pmM),
+    income_prev_year_same_month: demoInc(y - 1, m),
+    income_prev_ytd: demoSum(demoInc, y - 1, m),
+    collected_prev_month: demoCob(pmY, pmM),
+    collected_prev_year_same_month: demoCob(y - 1, m),
+    collected_prev_ytd: demoSum(demoCob, y - 1, m),
+
+    cash_total_dop: cash, cash_as_of: asOf,
+    fx_usd_dop: fx, fx_source: "public", fx_fetched_at: new Date(Date.now() - 45 * 60 * 1000).toISOString(),
+    cash_accounts: [
+      { name: "Banco Delta — Corriente", subtype: "Checking", currency: "DOP", balance_native: acctCorriente, balance_dop: null },
+      { name: "Banco Delta — Ahorro",    subtype: "Savings",  currency: "DOP", balance_native: acctAhorro,    balance_dop: null },
+      { name: "Cuenta Internacional",    subtype: "Checking", currency: "USD", balance_native: usdNative,     balance_dop: acctUsdDop },
+    ],
+
+    cxc_total: cxcTotal, cxc_count: cxcItems.length, cxc_aging: demoAging(cxcItems), cxc_items: cxcItems, cxc_as_of: asOf,
+    cxp_total: cxpTotal, cxp_count: cxpItems.length, cxp_aging: demoAging(cxpItems), cxp_items: cxpItems, cxp_as_of: asOf,
+
+    break_even_real: beReal, break_even_goal: beGoal,
+    reserve_goal: reserveGoal, reserve_pct: cash / reserveGoal,
+    months_covered: cash / beReal, trailing_n_months: 3,
+
+    por_facturar: porFacturar, next_nomina: nominaNext, next_gastos: gastosNext,
+    flujo_proyectado: flujo,
+    nomina_plan_goal: nominaPlan, gastos_plan_goal: gastosPlan,
+    flujo_proyectado_plan: flujoPlan,
+
+    ingresos_timeline: demoTimeline(y, m, demoInc),
+    cobros_timeline: demoTimeline(y, m, demoCob),
+  };
+}
+
+async function fetchPeriodData(period) {
+  // Demo: sin red — la data se genera localmente en el navegador.
+  return buildPeriodData(period === null ? DEMO_CURRENT_PERIOD : period);
+}
+
+// ── Entry ─────────────────────────────────────────────────────────────────
+async function loadDashboard() {
+  showSkeleton();
+  try {
+    // 1. Demo: los períodos disponibles vienen del generador local
+    let periods = DEMO_PERIODS.slice();
+
+    // 2. Load current month data (always from data.json)
+    const data = await fetchPeriodData(null);
+    updateSyncIndicator(data.generated_at);
+
+    // 2b. Manual sync — wire the pill (now a button) and auto-fire if stale.
+    const syncBtn = document.getElementById("sync-indicator");
+    if (syncBtn && !syncBtn._wired) {
+      syncBtn.addEventListener("click", triggerManualSync);
+      syncBtn._wired = true;
+    }
+    maybeAutoSync(data.generated_at);
+
+    // 3. Build selectors — if index has periods, use them; always include current
+    const currentPeriod = data.period;
+    if (!periods.includes(currentPeriod)) periods = [...periods, currentPeriod];
+    populatePeriodPickers(periods, currentPeriod);
+
+    // 4. Render
+    render(data);
+
+    // 5. Wire up selector changes
+    async function loadSelected(period) {
+      showSkeleton();
+      _viewedPeriod = (period === currentPeriod) ? null : period;
+      try {
+        const d = await fetchPeriodData(period === currentPeriod ? null : period);
+        render(d);
+      } catch (err) {
+        console.error(err);
+        showError(err.message);
+      }
+    }
+    document.getElementById("year-selector").addEventListener("change", function () {
+      const y = parseInt(this.value, 10);
+      // Pick latest available month in the new year
+      const months = _availableByYear[y] || [];
+      const m = months.length ? Math.max(...months) : 1;
+      populateMonthPicker(y, m);
+      loadSelected(currentPickerPeriod());
+    });
+    document.getElementById("month-selector").addEventListener("change", function () {
+      loadSelected(currentPickerPeriod());
+    });
+
+  } catch (err) {
+    console.error("Dashboard load failed:", err);
+    setSyncFail(err.message);
+    showError(err.message);
+  }
+}
+
+window.addEventListener("load", loadDashboard);
+</script>
+</body>
+</html>
